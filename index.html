@@ -85,6 +85,7 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
 .tb svg,.btn svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tb .fl{fill:currentColor;fill-opacity:.22}
 @media (max-width:768px),(pointer:coarse){
+ header{flex-wrap:wrap}.tabs{order:3;flex:1 0 100%}
  header h1,#pt{display:none}#props .sec:first-child{padding-top:18px}
  #props{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:58vh;border:0;border-top:1px solid var(--b);border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .25s;z-index:30;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
  #props.sheet{transform:none}
@@ -222,7 +223,16 @@ stage.onpointermove=e=>{if(!act)return;const[px,py]=pt(e);
   if((e.shiftKey||o.lock)&&h.length==2){o.h=o.w*s.h/s.w;if(h.includes('t'))o.y=s.y+s.h-o.h}}
  render();fillProps()};
 stage.onpointerup=stage.onpointercancel=()=>{clearTimeout(lp);if(act&&(act.t!='mv'||act.moved)&&!(act.t=='er'&&!act.erased))commit();act=null};
-function erase(e){const g=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.dataset&&n.dataset.id&&get(+n.dataset.id)?.type=='path');if(g){S.objs=S.objs.filter(o=>o.id!=g.dataset.id);if(act)act.erased=1;render()}}
+function erase(e){const[px,py]=pt(e),R=Math.max(6,(+$('#dSize').value||3)*1.5);let hit=0,out=[];
+ for(const o of S.objs){if(o.type!='path'){out.push(o);continue}
+  const r=R+o.sw/2,d=[];
+  for(let i=0;i<o.pts.length;i++){const a=o.pts[i],b=o.pts[i+1];d.push(a);if(b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(r/2));for(let k=1;k<n;k++)d.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}}
+  const runs=[];let c=[],h=0;
+  for(const p of d){if(Math.hypot(p[0]-px,p[1]-py)<r){h=1;if(c.length)runs.push(c);c=[]}else c.push(p)}
+  if(c.length)runs.push(c);
+  if(!h){out.push(o);continue}hit=1;
+  runs.filter(q=>q.length>1).forEach((pts,i)=>out.push({...o,id:i?uid++:o.id,pts:pts.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)])}))}
+ if(hit){S.objs=out;if(act)act.erased=1;render()}}
 // selection & props
 function select(id){sel=id;if(id&&mob()&&navigator.vibrate)navigator.vibrate(8);render();buildProps();if(!id)props.classList.remove('sheet')}
 function openSheet(){if(!cur())return toast('Tap an object first');buildProps();props.classList.add('sheet')}
