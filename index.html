@@ -87,12 +87,18 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
 #pcl{display:none}
 @media (max-width:768px),(pointer:coarse){
  header{flex-wrap:wrap}.tabs{order:3;flex:1 0 100%}
- header h1,#pt{display:none}#props .sec:first-child{padding-top:52px}
- #props,main.hid #props{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(82vw,300px);max-height:none;overflow-y:auto;border:0;border-left:1px solid var(--b);border-radius:0;transform:translateX(105%);transition:transform .25s;z-index:30;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ header h1{display:none}#props .sec:first-child{padding-top:52px}
+ /* Keep the drawer above the canvas but completely clear of the bottom action bar. */
+ #props,main.hid #props{position:fixed;top:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));left:auto;width:min(82vw,300px);max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;border-left:1px solid var(--b);border-radius:0;transform:translateX(105%);transition:transform .25s;z-index:30;padding-bottom:14px;touch-action:pan-y}
  #props.sheet{transform:none}
- #props.sheet ~ #pcl{display:flex;position:fixed;top:8px;right:8px;z-index:35;width:36px;height:36px;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--b);border-radius:8px;cursor:pointer}
- #mbar{display:flex;justify-content:space-around;background:var(--s1);border-top:1px solid var(--b);padding:6px;z-index:40;position:relative}
- #mbar .btn{flex-direction:column;gap:2px;font-size:10px;border:0;background:none;min-width:52px}
+ #props.sheet ~ #pcl{display:flex;position:fixed;top:8px;right:8px;z-index:36;width:36px;height:36px;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--b);border-radius:8px;cursor:pointer}
+ /* The edge arrow is the mobile drawer's open/close control. */
+ #pt{display:flex;position:fixed;top:50%;right:0;transform:translateY(-50%);width:28px;height:56px;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--b);border-right:0;border-radius:8px 0 0 8px;color:var(--m);cursor:pointer;transition:right .25s;z-index:35}
+ #pt svg{transform:rotate(180deg);transition:transform .25s}
+ #props.sheet ~ #pt{right:min(82vw,300px)}
+ #props.sheet ~ #pt svg{transform:rotate(0)}
+ #mbar{display:flex;justify-content:space-around;gap:2px;background:var(--s1);border-top:1px solid var(--b);padding:6px 4px;z-index:40;position:relative;flex-shrink:0}
+ #mbar .btn{flex:1;min-width:0;padding:4px 2px;flex-direction:column;gap:2px;font-size:10px;border:0;background:none}
  .btn{min-height:42px}
 }
 </style></head><body>
@@ -205,7 +211,7 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.prev
 function originHtml(){return `<div class="sec"><div class="st">Coordinate origin</div><div class="og">${[['tl','Top-Left'],['c','Center'],['tr','Top-Right'],['bl','Bot-Left'],['',''],['br','Bot-Right']].map(([k,l])=>k?`<button class="ob${S.origin==k?' on':''}" onclick="setOrigin('${k}')">${l}</button>`:'<span></span>').join('')}</div></div>`}
 function setOrigin(k){S.origin=k;$('#cO').value=k;commit();render();buildProps()}
 function snapTo(p){const o=cur();if(!o)return modal('Create or select an object first.');const b=bb(o),x={l:0,c:(S.W-b.w)/2,r:S.W-b.w}[p[1]],y={t:0,m:(S.H-b.h)/2,b:S.H-b.h}[p[0]];shift(o,x-b.x,y-b.y);commit();render();fillProps()}
-function togglePanel(open){const m=$('main');open===1?m.classList.remove('hid'):m.classList.toggle('hid');setTimeout(fit,270)}
+function togglePanel(open){if(mob()){if(open===1)openSheet();else props.classList.toggle('sheet');return}const m=$('main');open===1?m.classList.remove('hid'):m.classList.toggle('hid');setTimeout(fit,270)}
 function modal(msg,ok){$('#mm').textContent=msg;$('#ma').innerHTML=ok?'<button class="btn" id="mc">Cancel</button><button class="btn dz" id="mo">Reset</button>':'<button class="btn on" id="mc">OK</button>';$('#ov').classList.add('on');$('#mc').onclick=()=>$('#ov').classList.remove('on');if(ok)$('#mo').onclick=()=>{$('#ov').classList.remove('on');ok()}}
 $('#ov').onpointerdown=e=>{if(e.target.id=='ov')$('#ov').classList.remove('on')};
 stage.onpointerdown=e=>{if(e.button>0)return;const[px,py]=pt(e);stage.setPointerCapture(e.pointerId);
@@ -213,7 +219,7 @@ stage.onpointerdown=e=>{if(e.button>0)return;const[px,py]=pt(e);stage.setPointer
   const o={id:uid++,type:'path',pts:[[px,py]],stroke:$('#dColor').value,sw:+$('#dSize').value||3,op:+$('#dOp').value,cap:dt.tool=='marker'?'square':'round',sm:$('#dSm').checked};S.objs.push(o);act={t:'dr',o};render();return}
  const h=e.target.dataset.h,g=e.target.closest('[data-id]');
  if(h&&cur()){act={t:'rs',h,o:cur(),s:structuredClone(cur()),p:[px,py]};return}
- if(g){select(+g.dataset.id);act={t:'mv',o:cur(),s:structuredClone(cur()),p:[px,py],moved:0};clearTimeout(lp);lp=setTimeout(()=>{if(act&&!act.moved&&mob())openSheet()},550);return}
+ if(g){select(+g.dataset.id);act={t:'mv',o:cur(),s:structuredClone(cur()),p:[px,py],moved:0};clearTimeout(lp);return}
  select(null)};
 stage.onpointermove=e=>{if(!act)return;const[px,py]=pt(e);
  if(act.t=='dr'){act.o.pts.push([+px.toFixed(1),+py.toFixed(1)]);render();return}
@@ -239,7 +245,7 @@ function erase(e){const[px,py]=pt(e),R=+$('#eSize').value||12;let hit=0,out=[];
 // selection & props
 function select(id){sel=id;if(id&&mob()&&navigator.vibrate)navigator.vibrate(8);render();buildProps();if(!id)props.classList.remove('sheet')}
 function closeSheet(){props.classList.remove('sheet')}
-function openSheet(){if(!cur())return toast('Tap an object first');buildProps();props.classList.add('sheet')}
+function openSheet(){buildProps();props.classList.add('sheet')}
 const SF=[['Size'],['Width','w','n'],['Height','h','n'],['Rotate','rot','n'],['Lock ratio','lock','b'],['Fill'],['Fill','fill','c'],['Fill opacity','fo','r'],['Image fit','fit','s:slice=Cover,meet=Contain'],['Outline'],['Stroke','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Opacity','op','r'],['Text'],['Text','text','t'],['Size','fs','n'],['Color','tc','c'],['Bold','bold','b']];
 const LF=[['Line'],['X1','x1','n'],['Y1','y1','n'],['X2','x2','n'],['Y2','y2','n'],['Color','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Cap','cap','s:round,butt,square'],['Start arrow','a1','b'],['End arrow','a2','b'],['Arrow size','ah','n'],['Opacity','op','r']];
 const PF=[['Stroke'],['Color','stroke','c'],['Width','sw','n'],['Opacity','op','r'],['Smooth','sm','b']];
