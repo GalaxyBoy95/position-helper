@@ -84,11 +84,13 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
 .tb{width:42px;height:40px;padding:0;justify-content:center}
 .tb svg,.btn svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tb .fl{fill:currentColor;fill-opacity:.22}
+#pcl{display:none}
 @media (max-width:768px),(pointer:coarse){
  header{flex-wrap:wrap}.tabs{order:3;flex:1 0 100%}
- header h1,#pt{display:none}#props .sec:first-child{padding-top:18px}
- #props{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:58vh;border:0;border-top:1px solid var(--b);border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .25s;z-index:30;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ header h1,#pt{display:none}#props .sec:first-child{padding-top:52px}
+ #props,main.hid #props{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(82vw,300px);max-height:none;overflow-y:auto;border:0;border-left:1px solid var(--b);border-radius:0;transform:translateX(105%);transition:transform .25s;z-index:30;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
  #props.sheet{transform:none}
+ #props.sheet ~ #pcl{display:flex;position:fixed;top:8px;right:8px;z-index:35;width:36px;height:36px;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--b);border-radius:8px;cursor:pointer}
  #mbar{display:flex;justify-content:space-around;background:var(--s1);border-top:1px solid var(--b);padding:6px;z-index:40;position:relative}
  #mbar .btn{flex-direction:column;gap:2px;font-size:10px;border:0;background:none;min-width:52px}
  .btn{min-height:42px}
@@ -117,6 +119,7 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
   <label class="lbl">Size<input type="number" id="dSize" min="1" max="80" value="3"></label>
   <label class="lbl">Opacity<input type="range" id="dOp" min=".05" max="1" step=".05" value="1" style="width:90px"></label>
   <label class="lbl">Smooth<input type="checkbox" id="dSm" checked></label>
+  <label class="lbl" id="eLbl" style="display:none">Eraser size<input type="range" id="eSize" min="4" max="120" value="12" style="width:110px"></label>
   <button class="btn" onclick="setTool('select')" title="Done drawing"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Done</button>
  </div>
  <div class="pane" data-p="Canvas">
@@ -132,7 +135,7 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
 </div>
 <main>
  <div id="wrap"><svg id="stage" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="gp" patternUnits="userSpaceOnUse"><path id="gpp" fill="none" stroke="#ffffff1c"/></pattern></defs><rect id="bgr"/><rect id="gridr" fill="url(#gp)"/><g id="objs"></g><g id="sel"></g><path id="om" stroke="#3ecf8e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="status"></div><div id="canvas-label"></div></div>
- <aside id="props"></aside><button id="pt" onclick="togglePanel()" title="Show/hide panel"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+ <aside id="props"></aside><button id="pcl" onclick="closeSheet()" aria-label="Close">✕</button><button id="pt" onclick="togglePanel()" title="Show/hide panel"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
 </main>
 <nav id="mbar">
  <button class="btn" onclick="openSheet()">Properties</button><button class="btn" onclick="dup()">Duplicate</button><button class="btn" onclick="order(1)">Front</button><button class="btn" onclick="del()">Delete</button><button class="btn" onclick="undo()">Undo</button><button class="btn" onclick="redo()">Redo</button>
@@ -161,7 +164,7 @@ function pd(p,sm){if(p.length<2)return `M${p[0]}L${p[0][0]+.1},${p[0][1]}`;if(!s
 function svgOf(o){const id=o.id;
  if(o.type=='line'){const m=`<marker id="m${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${o.ah}" markerHeight="${o.ah}" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${o.stroke}"/></marker>`,c=`x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}"`;
   return `<g data-id="${id}" opacity="${o.op}">${m}<line ${c} stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-dasharray="${dash(o)}" ${o.a1?`marker-start="url(#m${id})"`:''} ${o.a2?`marker-end="url(#m${id})"`:''}/><line ${c} stroke="transparent" stroke-width="${Math.max(16,o.sw)}"/></g>`}
- if(o.type=='path')return `<path data-id="${id}" d="${pd(o.pts,o.sm)}" fill="none" stroke="${o.stroke}" stroke-width="${o.sw}" opacity="${o.op}" stroke-linecap="${o.cap}" stroke-linejoin="round"/>`;
+ if(o.type=='path'){const d=pd(o.pts,o.sm);return `<g data-id="${id}" opacity="${o.op}"><path d="${d}" fill="none" stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="${Math.max(20,o.sw)}" stroke-linecap="round" stroke-linejoin="round"/></g>`}
  const cx=o.x+o.w/2,cy=o.y+o.h/2;let s=`<g data-id="${id}" opacity="${o.op}" transform="rotate(${o.rot||0} ${cx} ${cy})">`;
  if(o.img)s+=`<clipPath id="c${id}" clipPathUnits="objectBoundingBox">${unit(o)}</clipPath><image href="${o.img}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="xMidYMid ${o.fit||'slice'}" clip-path="url(#c${id})"/>`;
  s+=`<g transform="translate(${o.x} ${o.y}) scale(${o.w} ${o.h})">${unit(o,`fill="${o.img?'transparent':o.fill}" fill-opacity="${o.img?1:o.fo}" stroke="${o.sw>0?o.stroke:'none'}" stroke-width="${o.sw}" stroke-dasharray="${dash(o)}" vector-effect="non-scaling-stroke"`)}</g>`;
@@ -223,7 +226,7 @@ stage.onpointermove=e=>{if(!act)return;const[px,py]=pt(e);
   if((e.shiftKey||o.lock)&&h.length==2){o.h=o.w*s.h/s.w;if(h.includes('t'))o.y=s.y+s.h-o.h}}
  render();fillProps()};
 stage.onpointerup=stage.onpointercancel=()=>{clearTimeout(lp);if(act&&(act.t!='mv'||act.moved)&&!(act.t=='er'&&!act.erased))commit();act=null};
-function erase(e){const[px,py]=pt(e),R=Math.max(6,(+$('#dSize').value||3)*1.5);let hit=0,out=[];
+function erase(e){const[px,py]=pt(e),R=+$('#eSize').value||12;let hit=0,out=[];
  for(const o of S.objs){if(o.type!='path'){out.push(o);continue}
   const r=R+o.sw/2,d=[];
   for(let i=0;i<o.pts.length;i++){const a=o.pts[i],b=o.pts[i+1];d.push(a);if(b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(r/2));for(let k=1;k<n;k++)d.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}}
@@ -235,6 +238,7 @@ function erase(e){const[px,py]=pt(e),R=Math.max(6,(+$('#dSize').value||3)*1.5);l
  if(hit){S.objs=out;if(act)act.erased=1;render()}}
 // selection & props
 function select(id){sel=id;if(id&&mob()&&navigator.vibrate)navigator.vibrate(8);render();buildProps();if(!id)props.classList.remove('sheet')}
+function closeSheet(){props.classList.remove('sheet')}
 function openSheet(){if(!cur())return toast('Tap an object first');buildProps();props.classList.add('sheet')}
 const SF=[['Size'],['Width','w','n'],['Height','h','n'],['Rotate','rot','n'],['Lock ratio','lock','b'],['Fill'],['Fill','fill','c'],['Fill opacity','fo','r'],['Image fit','fit','s:slice=Cover,meet=Contain'],['Outline'],['Stroke','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Opacity','op','r'],['Text'],['Text','text','t'],['Size','fs','n'],['Color','tc','c'],['Bold','bold','b']];
 const LF=[['Line'],['X1','x1','n'],['Y1','y1','n'],['X2','x2','n'],['Y2','y2','n'],['Color','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Cap','cap','s:round,butt,square'],['Start arrow','a1','b'],['End arrow','a2','b'],['Arrow size','ah','n'],['Opacity','op','r']];
@@ -284,7 +288,7 @@ const TICON={
 $('#dtools').innerHTML=Object.keys(TOOLS).map(t=>{const n=t[0].toUpperCase()+t.slice(1);return `<button class="btn tb" data-t="${t}" title="${n}" aria-label="${n}" onclick="setDraw('${t}')"><svg viewBox="0 0 24 24">${TICON[t]}</svg></button>`}).join('');
 function setDraw(t){const prev=dt.tool,ch=prev!=t;dt.tool=t;if(ch&&TOOLS[t][0]){$('#dSize').value=TOOLS[t][0];$('#dOp').value=TOOLS[t][1]}
  if(t=='highlighter'&&ch)$('#dColor').value='#ffe14d';else if(prev=='highlighter'&&ch&&t!='eraser')$('#dColor').value='#ffffff';setTool('draw')}
-function setTool(t){tool=t;document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',t=='draw'&&b.dataset.t==dt.tool));$('#tSel').classList.toggle('on',t=='select');if(t=='draw')select(null);render()}
+function setTool(t){tool=t;document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',t=='draw'&&b.dataset.t==dt.tool));$('#tSel').classList.toggle('on',t=='select');if(t=='draw')select(null);$('#eLbl').style.display=t=='draw'&&dt.tool=='eraser'?'':'none';render()}
 // actions
 function dup(){const o=cur();if(!o)return toast('Select an object first');const c=structuredClone(o);shift(c,16,16);add(c);toast('Duplicated')}
 function del(){if(!cur())return;S.objs=S.objs.filter(o=>o.id!==sel);sel=null;commit();select(null)}
