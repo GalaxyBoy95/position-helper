@@ -64,6 +64,7 @@ main.hid #props{width:0;border:0;overflow:hidden}
 .cc input{flex:1;min-width:0;background:none;border:0;outline:0!important;font:600 20px var(--mono);text-align:right;-moz-appearance:textfield}
 .cc input::-webkit-inner-spin-button{-webkit-appearance:none}
 .cp{background:none;border:1px solid var(--b);color:var(--m);border-radius:6px;width:28px;height:28px;cursor:pointer}.cp:hover{border-color:var(--a);color:var(--a)}
+#cmPreview{display:inline-block;width:36px;height:30px;border:1px solid var(--b);border-radius:6px;flex-shrink:0}
 #toast{background:var(--ok);color:#0a0a0a}
 #pt{position:fixed;top:50%;right:264px;transform:translateY(-50%);width:22px;height:60px;background:var(--s2);border:1px solid var(--b);border-right:0;border-radius:8px 0 0 8px;color:var(--m);cursor:pointer;transition:right .25s;z-index:20}
 main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
@@ -128,6 +129,17 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
   <label class="lbl" id="eLbl" style="display:none">Eraser size<input type="range" id="eSize" min="4" max="120" value="12" style="width:110px"></label>
   <button class="btn" onclick="setTool('select')" title="Done drawing"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Done</button>
  </div>
+ <div class="pane" data-p="Color Maker" id="colorp">
+  <label class="lbl">Picker<input type="color" id="cmColor" value="#4f7fff"></label>
+  <label class="lbl">HEX<input type="text" id="cmHex" value="#4f7fff" maxlength="7" spellcheck="false" style="width:88px"></label>
+  <label class="lbl">R<input type="number" id="cmR" min="0" max="255" value="79" style="width:58px"></label>
+  <label class="lbl">G<input type="number" id="cmG" min="0" max="255" value="127" style="width:58px"></label>
+  <label class="lbl">B<input type="number" id="cmB" min="0" max="255" value="255" style="width:58px"></label>
+  <span id="cmRgb" class="hint">RGB 79, 127, 255</span><span id="cmPreview" title="Color preview"></span>
+  <button class="btn" onclick="copyMadeColor()">Copy HEX</button>
+  <button class="btn" onclick="applyMadeColor('fill')">Apply fill</button>
+  <button class="btn" onclick="applyMadeColor('stroke')">Apply outline</button>
+ </div>
  <div class="pane" data-p="Canvas">
   <label class="lbl">W<input type="number" id="cW" min="50" max="4000"></label>
   <label class="lbl">H<input type="number" id="cH" min="50" max="4000"></label>
@@ -168,9 +180,9 @@ function unit(o,at=''){const sh=o.shape;if(sh=='rect'||sh=='round'){const r=sh==
 const dash=o=>o.dash=='dash'?'10 6':o.dash=='dot'?'2 6':'none';
 function pd(p,sm){if(p.length<2)return `M${p[0]}L${p[0][0]+.1},${p[0][1]}`;if(!sm)return 'M'+p.join('L');let d=`M${p[0]}`;for(let i=1;i<p.length-1;i++)d+=`Q${p[i]} ${(p[i][0]+p[i+1][0])/2},${(p[i][1]+p[i+1][1])/2}`;return d+`L${p[p.length-1]}`}
 function svgOf(o){const id=o.id;
- if(o.type=='line'){const m=`<marker id="m${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${o.ah}" markerHeight="${o.ah}" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${o.stroke}"/></marker>`,c=`x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}"`;
-  return `<g data-id="${id}" opacity="${o.op}">${m}<line ${c} stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-dasharray="${dash(o)}" ${o.a1?`marker-start="url(#m${id})"`:''} ${o.a2?`marker-end="url(#m${id})"`:''}/><line ${c} stroke="transparent" stroke-width="${Math.max(16,o.sw)}"/></g>`}
- if(o.type=='path'){const d=pd(o.pts,o.sm);return `<g data-id="${id}" opacity="${o.op}"><path d="${d}" fill="none" stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="${Math.max(20,o.sw)}" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+ if(o.type=='line'){const m=`<marker id="m${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${o.ah}" markerHeight="${o.ah}" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${o.stroke}"/></marker>`,c=`x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}"`,b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2;
+  return `<g data-id="${id}" opacity="${o.op}" transform="rotate(${Number(o.rot)||0} ${cx} ${cy})">${m}<line ${c} stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-dasharray="${dash(o)}" ${o.a1?`marker-start="url(#m${id})"`:''} ${o.a2?`marker-end="url(#m${id})"`:''}/><line ${c} stroke="transparent" stroke-width="${Math.max(16,o.sw)}"/></g>`}
+ if(o.type=='path'){const d=pd(o.pts,o.sm),b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2;return `<g data-id="${id}" opacity="${o.op}" transform="rotate(${Number(o.rot)||0} ${cx} ${cy})"><path d="${d}" fill="none" stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="${Math.max(20,o.sw)}" stroke-linecap="round" stroke-linejoin="round"/></g>`}
  const cx=o.x+o.w/2,cy=o.y+o.h/2;let s=`<g data-id="${id}" opacity="${o.op}" transform="rotate(${o.rot||0} ${cx} ${cy})">`;
  if(o.img)s+=`<clipPath id="c${id}" clipPathUnits="objectBoundingBox">${unit(o)}</clipPath><image href="${o.img}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="xMidYMid ${o.fit||'slice'}" clip-path="url(#c${id})"/>`;
  s+=`<g transform="translate(${o.x} ${o.y}) scale(${o.w} ${o.h})">${unit(o,`fill="${o.img?'transparent':o.fill}" fill-opacity="${o.img?1:o.fo}" stroke="${o.sw>0?o.stroke:'none'}" stroke-width="${o.sw}" stroke-dasharray="${dash(o)}" vector-effect="non-scaling-stroke"`)}</g>`;
@@ -187,11 +199,11 @@ function render(){
  const [ox,oy]={tl:[0,0],tr:[S.W,0],bl:[0,S.H],br:[S.W,S.H],c:[S.W/2,S.H/2]}[S.origin],k=9/scale;
  $('#om').setAttribute('d',`M${ox-k},${oy}H${ox+k}M${ox},${oy-k}V${oy+k}`);
  const o=cur(),hs=(mob()?16:9)/scale;let s='';
- if(o){const b=bb(o),line=`stroke="#4f7fff" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"`;
+ if(o){const b=bb(o),line=`stroke="#4f7fff" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"`,cx=b.x+b.w/2,cy=b.y+b.h/2,rot=Number(o.rot)||0;
   const H=(n,x,y)=>`<rect data-h="${n}" x="${x-hs/2}" y="${y-hs/2}" width="${hs}" height="${hs}" fill="#fff" stroke="#4f7fff" vector-effect="non-scaling-stroke" style="cursor:${n.length>1&&n!='p1'&&n!='p2'?'nwse':'move'}-resize"/>`;
-  if(o.type=='line')s=H('p1',o.x1,o.y1)+H('p2',o.x2,o.y2);
-  else{s=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${line} stroke-dasharray="5 4" pointer-events="none"/>`;
-   if(o.type=='shape')for(const[n,fx,fy]of[['tl',0,0],['t',.5,0],['tr',1,0],['l',0,.5],['r',1,.5],['bl',0,1],['b',.5,1],['br',1,1]])s+=H(n,b.x+b.w*fx,b.y+b.h*fy)}
+  if(o.type=='line')s=`<g transform="rotate(${rot} ${cx} ${cy})">${H('p1',o.x1,o.y1)}${H('p2',o.x2,o.y2)}</g>`;
+  else{s=`<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${line} stroke-dasharray="5 4" pointer-events="none"/>`;
+   if(o.type=='shape')for(const[n,fx,fy]of[['tl',0,0],['t',.5,0],['tr',1,0],['l',0,.5],['r',1,.5],['bl',0,1],['b',.5,1],['br',1,1]])s+=H(n,b.x+b.w*fx,b.y+b.h*fy);s+='</g>'}
  }
  $('#sel').innerHTML=s;
  const c=o?oc(o):null;$('#status').textContent=`${S.W}×${S.H}  ·  ${Math.round(scale*100)}%`+(c?`  ·  X ${Math.round(c[0])}  Y ${Math.round(c[1])}`:'');
@@ -224,7 +236,7 @@ stage.onpointerdown=e=>{if(e.button>0)return;const[px,py]=pt(e);stage.setPointer
 stage.onpointermove=e=>{if(!act)return;const[px,py]=pt(e);
  if(act.t=='dr'){act.o.pts.push([+px.toFixed(1),+py.toFixed(1)]);render();return}
  if(act.t=='er')return erase(e);
- const o=act.o,s=act.s,dx=px-act.p[0],dy=py-act.p[1];if(Math.hypot(dx,dy)*scale>3)act.moved=1;if(!act.moved&&act.t=='mv')return;
+ const o=act.o,s=act.s;let dx=px-act.p[0],dy=py-act.p[1];if(act.t=='rs'&&(Number(o.rot)||0)){const a=-(Number(o.rot)||0)*Math.PI/180,rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);dx=rx;dy=ry}if(Math.hypot(px-act.p[0],py-act.p[1])*scale>3)act.moved=1;if(!act.moved&&act.t=='mv')return;
  if(act.t=='mv'){if(o.type=='shape'){o.x=snp(s.x+dx);o.y=snp(s.y+dy)}else{Object.assign(o,structuredClone(s));shift(o,snp(dx),snp(dy))}}
  else if(o.type=='line'){const k=act.h=='p1'?1:2;o['x'+k]=snp(s['x'+k]+dx);o['y'+k]=snp(s['y'+k]+dy);if(e.shiftKey){const ok=3-k;if(Math.abs(o['x'+k]-o['x'+ok])>Math.abs(o['y'+k]-o['y'+ok]))o['y'+k]=o['y'+ok];else o['x'+k]=o['x'+ok]}}
  else{const h=act.h;if(h.includes('l')){o.x=Math.min(snp(s.x+dx),s.x+s.w-4);o.w=s.x+s.w-o.x}if(h.includes('r'))o.w=Math.max(4,snp(s.x+s.w+dx)-s.x);
@@ -247,9 +259,10 @@ function select(id){sel=id;if(id&&mob()&&navigator.vibrate)navigator.vibrate(8);
 function closeSheet(){props.classList.remove('sheet')}
 function openSheet(){buildProps();props.classList.add('sheet')}
 const SF=[['Size'],['Width','w','n'],['Height','h','n'],['Rotate','rot','n'],['Lock ratio','lock','b'],['Fill'],['Fill','fill','c'],['Fill opacity','fo','r'],['Image fit','fit','s:slice=Cover,meet=Contain'],['Outline'],['Stroke','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Opacity','op','r'],['Text'],['Text','text','t'],['Size','fs','n'],['Color','tc','c'],['Bold','bold','b']];
-const LF=[['Line'],['X1','x1','n'],['Y1','y1','n'],['X2','x2','n'],['Y2','y2','n'],['Color','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Cap','cap','s:round,butt,square'],['Start arrow','a1','b'],['End arrow','a2','b'],['Arrow size','ah','n'],['Opacity','op','r']];
-const PF=[['Stroke'],['Color','stroke','c'],['Width','sw','n'],['Opacity','op','r'],['Smooth','sm','b']];
+const LF=[['Line'],['X1','x1','n'],['Y1','y1','n'],['X2','x2','n'],['Y2','y2','n'],['Rotate','rot','n'],['Color','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Cap','cap','s:round,butt,square'],['Start arrow','a1','b'],['End arrow','a2','b'],['Arrow size','ah','n'],['Opacity','op','r']];
+const PF=[['Stroke'],['Rotate','rot','n'],['Color','stroke','c'],['Width','sw','n'],['Opacity','op','r'],['Smooth','sm','b']];
 function fields(o){if(o.type=='line')return LF;if(o.type=='path')return PF;const f=[...SF];
+ if(o.shape=='ellipse')f.splice(3,0,['Radius','radius','n']);
  if(o.shape=='rect'||o.shape=='round')f.splice(5,0,['Corners','rx','n']);if(o.shape=='polygon'||o.shape=='star')f.splice(5,0,['Points','sides','n']);if(o.shape=='star')f.splice(6,0,['Inner','inner','r']);
  return f.filter(x=>x[1]!='fit'||o.img)}
 function buildProps(){const o=cur();
@@ -257,16 +270,40 @@ function buildProps(){const o=cur();
  let h=originHtml()+`<div class="sec"><div class="st">Coordinates</div><h3>${o.type=='shape'?o.shape[0].toUpperCase()+o.shape.slice(1):o.type=='line'?'Line':'Drawing'}</h3>`+['X','Y'].map(a=>`<div class="cc"><span>${a}</span><input type="number" data-k="${a}"><button class="cp" title="Copy ${a}" onclick="copyXY('${a}')">⧉</button></div>`).join('')+`<div class="st" style="margin-top:12px">Snap to position</div><div class="sg">${['tl','tc','tr','ml','mc','mr','bl','bc','br'].map(p=>`<button class="ob" onclick="snapTo('${p}')">${{t:'Top',m:'Mid',b:'Bot'}[p[0]]} ${{l:'left',c:'mid',r:'right'}[p[1]]}</button>`).join('')}</div></div><div class="sec">`;
  for(const[l,k,t]of fields(o)){if(!k){h+=(h.endsWith('"sec">')?'':'</div><div class="sec">')+`<h4>${l}</h4>`;continue}
   const a=`data-k="${k}"`;
-  h+=`<div class="row"><label>${l}</label>`+(t=='c'?`<input type="color" ${a}>`:t=='r'?`<input type="range" min="0" max="1" step=".05" ${a}>`:t=='b'?`<input type="checkbox" ${a}>`:t=='t'?`<input ${a} placeholder="Type text">`:t[0]=='s'?`<select ${a}>${t.slice(2).split(',').map(v=>{const[a,b]=v.split('=');return`<option value="${a}">${b||a}</option>`}).join('')}</select>`:`<input type="number" step="1" ${a}>`)+'</div>'}
+  h+=`<div class="row"><label>${l}</label>`+(t=='c'?`<input type="color" ${a}>`:t=='r'?`<input type="range" min="0" max="1" step=".05" ${a}>`:t=='b'?`<input type="checkbox" ${a}>`:t=='t'?`<input ${a} placeholder="Type text">`:t[0]=='s'?`<select ${a}>${t.slice(2).split(',').map(v=>{const[a,b]=v.split('=');return`<option value="${a}">${b||a}</option>`}).join('')}</select>`:`<input type="number" step="1" ${k=='radius'?'min="2"':''} ${a}>`)+'</div>'}
  h+=`</div><div class="sec"><div class="grid2" style="margin:0"><button class="btn" onclick="dup()">Duplicate</button><button class="btn red" onclick="del()">Delete</button><button class="btn" onclick="order(1)">Front</button><button class="btn" onclick="order(0)">Back</button><button class="btn" onclick="copyXY()">Copy X, Y</button>${o.type=='shape'?`<button class="btn" onclick="pick('fill')">Image fill</button>`:'<span></span>'}</div></div>`;
  props.innerHTML=h;fillProps()}
-function fillProps(){const o=cur();if(!o)return;const c=oc(o);props.querySelectorAll('[data-k]').forEach(i=>{if(i===document.activeElement)return;const k=i.dataset.k;let v=k=='X'?c[0]:k=='Y'?c[1]:o[k];
+function fillProps(){const o=cur();if(!o)return;const c=oc(o);props.querySelectorAll('[data-k]').forEach(i=>{if(i===document.activeElement)return;const k=i.dataset.k;let v=k=='X'?c[0]:k=='Y'?c[1]:k=='radius'?Math.min(o.w,o.h)/2:k=='rot'?(o.rot||0):o[k];
  if(i.type=='checkbox')i.checked=!!v;else i.value=typeof v=='number'&&i.type=='number'?Math.round(v*100)/100:v??''})}
 props.addEventListener('input',e=>{const i=e.target,k=i.dataset.k,o=cur();if(!k||!o)return;let v=i.type=='checkbox'?i.checked:i.type=='number'||i.type=='range'?parseFloat(i.value):i.value;if(Number.isNaN(v))return;
  if(k=='X'||k=='Y'){const c=oc(o),[sx,sy]=sgn();k=='X'?shift(o,(v-c[0])*sx,0):shift(o,0,(v-c[1])*sy)}
+ else if(k=='radius'&&o.type=='shape'&&o.shape=='ellipse'){v=Math.max(2,v);o.w=o.h=v*2}
  else if((k=='w'||k=='h')&&o.type=='shape'){v=Math.max(4,v);if(o.lock){k=='w'?o.h*=v/o.w:o.w*=v/o.h}o[k]=v}
- else o[k]=v;render()});
+ else o[k]=v;render();fillProps()});
 props.addEventListener('change',e=>{if(e.target.dataset.k){commit();if(e.target.type=='checkbox'||e.target.tagName=='SELECT')buildProps()}});
+function updateMadeColor(source='picker'){
+ let hex;
+ if(source=='hex'){
+  let raw=$('#cmHex').value.trim();if(raw[0]!='#')raw='#'+raw;
+  if(!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw))return false;
+  hex=raw.length==4?'#'+raw.slice(1).split('').map(c=>c+c).join(''):raw;
+ }else if(source=='rgb'){
+  const vals=['cmR','cmG','cmB'].map(id=>Math.max(0,Math.min(255,Math.round(Number($('#'+id).value)||0))));
+  hex='#'+vals.map(v=>v.toString(16).padStart(2,'0')).join('');
+ }else hex=$('#cmColor').value;
+ hex=hex.toLowerCase();const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+ $('#cmColor').value=hex;$('#cmHex').value=hex;['cmR','cmG','cmB'].forEach((id,i)=>$('#'+id).value=rgb[i]);
+ $('#cmRgb').textContent=`RGB ${rgb.join(', ')}`;$('#cmPreview').style.background=hex;return true;
+}
+$('#cmColor').addEventListener('input',()=>updateMadeColor('picker'));
+$('#cmHex').addEventListener('input',()=>updateMadeColor('hex'));
+$('#cmHex').addEventListener('change',()=>{if(!updateMadeColor('hex')){updateMadeColor('picker');toast('Use a valid HEX value, such as #4f7fff')}});
+['cmR','cmG','cmB'].forEach(id=>$('#'+id).addEventListener('input',()=>updateMadeColor('rgb')));
+function copyMadeColor(){const v=$('#cmColor').value;navigator.clipboard?.writeText(v).then(()=>toast('Copied '+v),()=>toast(v))}
+function applyMadeColor(kind){const o=cur();if(!o)return toast('Select an object first');const color=$('#cmColor').value;
+ if(kind=='fill'){if(o.type!='shape')return toast('Fill can only be applied to a shape');o.fill=color;o.fo=1;o.img=''}
+ else{o.stroke=color;if(o.type=='shape'&&o.sw<=0)o.sw=2}
+ commit();render();fillProps();toast(kind=='fill'?'Fill color applied':'Outline color applied')}
 function setP(k,v){const o=cur();if(!o||o.type!='shape')return toast('Select a shape first');o[k]=v;commit();buildProps()}
 // insert
 function add(o){o.id=uid++;S.objs.push(o);commit();setTool('select');select(o.id);return o}
@@ -321,15 +358,16 @@ function syncCanvas(){$('#cW').value=S.W;$('#cH').value=S.H;$('#cBg').value=S.bg
 // keyboard
 addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|SELECT|TEXTAREA/.test(a.tagName);if(typing)return;const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  if(m&&k=='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(m&&k=='y'){e.preventDefault();redo()}else if(m&&k=='d'){e.preventDefault();dup()}
+ else if(k=='r'&&cur()){e.preventDefault();const o=cur();o.rot=(Number(o.rot)||0)+(e.shiftKey?-15:15);render();fillProps();clearTimeout(lp);commit()}
  else if(k=='delete'||k=='backspace')del();else if(k=='escape'){$('#ov').classList.remove('on');$('#ctx').style.display='none';select(null);setTool('select')}
  else if(k.startsWith('arrow')&&cur()){e.preventDefault();const s=e.shiftKey?10:e.altKey?1:5,d={arrowleft:[-s,0],arrowright:[s,0],arrowup:[0,-s],arrowdown:[0,s]}[k];shift(cur(),...d);render();fillProps();clearTimeout(lp);lp=setTimeout(commit,400)}});
 // tabs
-const TABS=['Home','Insert','Image','Draw','Canvas'];
+const TABS=['Home','Insert','Image','Draw','Color Maker','Canvas'];
 $('#tabs').insertAdjacentHTML('beforeend',TABS.map((t,i)=>`<button class="tab${i?'':' on'}" data-tab="${t}">${t}</button>`).join(''));
 $('#tabs').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p==t));
  if(t=='Draw'){if(tool!='draw')setTool('draw')}else if(tool=='draw')setTool('select')};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600)}
 addEventListener('resize',fit);
 try{const s=localStorage.getItem('ph.v2');if(s){S=JSON.parse(s);uid=Math.max(0,...S.objs.map(o=>o.id))+1}}catch(e){}
-syncCanvas();commit();fit();buildProps();
+syncCanvas();updateMadeColor('picker');commit();fit();buildProps();
 </script></body></html>
