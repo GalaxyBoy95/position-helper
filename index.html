@@ -41,6 +41,11 @@ main{flex:1;display:flex;min-height:0}
 header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--s1);border-bottom:1px solid var(--b1)}
 header h1{font-size:13px;font-weight:600;color:var(--m);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .tabs{padding:0;background:none;flex:1;gap:4px}.tab{border-radius:8px;padding:7px 13px}.tab.on{background:rgba(79,127,255,.15);color:var(--ah)}
+/* Clean horizontal tab navigation: scroll still works, the browser scrollbar stays hidden. */
+.tabs{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar{display:none;width:0;height:0}
+.tabs .tab{flex:0 0 auto;white-space:nowrap}
+
 .hr{display:flex;gap:8px;align-items:center}
 .ribbon{background:var(--s1);border-bottom:1px solid var(--b1)}.btn{background:var(--s2)}.btn:hover{background:#2a2a2a;border-color:#555}.btn.on{color:#fff;border-color:var(--a)}
 .icon-btn{background:var(--s2);border:1px solid var(--b);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -102,21 +107,70 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
  #mbar .btn{flex:1;min-width:0;padding:4px 2px;flex-direction:column;gap:2px;font-size:10px;border:0;background:none}
  .btn{min-height:42px}
 }
+
+/* Added developer workspace panels: same dark palette, borders and compact controls. */
+.panel-note{font-size:11px;color:var(--m);line-height:1.55;margin:4px 0 10px}
+.layer-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.layer-row{display:grid;grid-template-columns:22px 22px minmax(0,1fr) 24px 24px;gap:5px;align-items:center;background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:6px}
+.layer-row.active{border-color:var(--a);background:rgba(79,127,255,.12)}
+.layer-row input{width:100%;min-width:0;background:transparent;border:0;color:var(--t);font-size:11px;padding:4px;outline:none}
+.layer-row button{width:22px;height:24px;border:1px solid var(--b);border-radius:5px;background:var(--s1);color:var(--m);cursor:pointer;font-size:12px;padding:0}
+.layer-row button:hover{color:var(--ah);border-color:var(--a)}
+.layer-row .layer-type{font-size:10px;color:var(--m);text-align:center}
+.codebox{width:100%;min-height:185px;resize:vertical;background:#101010;color:#d9e5ff;border:1px solid var(--b);border-radius:7px;padding:9px;font:11px/1.5 var(--mono);white-space:pre;tab-size:2}
+.panel-select,.panel-input{background:var(--s2);border:1px solid var(--b);border-radius:6px;color:var(--t);padding:6px 8px;min-width:0;max-width:100%}
+.panel-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:7px 0}
+.panel-row>*{flex:1}
+.panel-row .btn{flex:0 0 auto}
+.shortcut-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center;margin:7px 0;color:var(--m);font-size:11px}
+.shortcut-row input{width:112px;background:var(--s2);border:1px solid var(--b);border-radius:6px;padding:6px;color:var(--t);text-align:center;font:11px var(--mono)}
+.swatch{width:27px;height:27px;border-radius:6px;border:1px solid var(--b);cursor:pointer;padding:0}
+.preset-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.preset-grid .btn{justify-content:center;padding:6px 3px;font-size:10px}
+#stage #guides,#stage #rulers{pointer-events:none}
+@media(max-width:768px),(pointer:coarse){.layer-row{grid-template-columns:22px 22px minmax(0,1fr) 24px 24px}.codebox{min-height:150px}}
+/* Selection-aware controls stay visibly inactive until their required object(s) exist. */
+button:disabled,.btn:disabled,.icon-btn:disabled{opacity:.34!important;cursor:not-allowed!important;filter:saturate(.35);transform:none!important;box-shadow:none!important}
+button:disabled:hover,.btn:disabled:hover,.icon-btn:disabled:hover{border-color:var(--b)!important;background:var(--s2)!important;color:var(--m)!important}
+.manual-btn{gap:7px;padding:6px 11px;color:var(--ah);border-color:rgba(79,127,255,.45)}
+.manual-btn svg{width:19px;height:19px;flex:0 0 auto}
+.manual-overlay{position:fixed;inset:0;z-index:120;background:#000b;display:none;align-items:center;justify-content:center;padding:18px}
+.manual-overlay.on{display:flex}
+.manual-window{width:min(1040px,100%);max-height:min(90dvh,920px);display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--b);border-radius:14px;box-shadow:0 22px 70px #000b;overflow:hidden}
+.manual-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--s2);border-bottom:1px solid var(--b1)}
+.manual-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.manual-title svg{width:24px;height:24px;color:var(--ah)}
+.manual-close{width:34px;height:34px;border:1px solid var(--b);border-radius:8px;background:var(--s1);color:var(--t);cursor:pointer;font-size:18px}
+.manual-close:hover{border-color:var(--a);color:var(--ah)}
+.manual-body{padding:18px;overflow:auto;overscroll-behavior:contain}
+.manual-intro{padding:13px 15px;border:1px solid rgba(79,127,255,.35);background:rgba(79,127,255,.09);border-radius:10px;line-height:1.6;color:#cbd7ee;margin-bottom:16px}
+.manual-intro b{color:var(--ah)}
+.manual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.manual-card{min-width:0;border:1px solid var(--b1);border-radius:10px;padding:13px 14px;background:var(--s2)}
+.manual-card h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--ah);margin:0 0 8px}
+.manual-card p,.manual-card li{font-size:12px;line-height:1.6;color:#c6c6c6}
+.manual-card ul{padding-left:18px;margin:0}
+.manual-card p{margin:0 0 7px}
+.manual-card p:last-child{margin-bottom:0}
+.manual-kbd{display:inline-block;padding:1px 5px;border:1px solid #555;border-bottom-width:2px;border-radius:4px;background:#151515;color:#eee;font:11px var(--mono);white-space:nowrap}
+.manual-foot{padding:10px 18px;border-top:1px solid var(--b1);display:flex;justify-content:space-between;gap:10px;color:var(--m);font-size:11px}
+@media(max-width:680px){.manual-overlay{padding:8px}.manual-window{max-height:94dvh;border-radius:11px}.manual-body{padding:12px}.manual-grid{grid-template-columns:1fr}.manual-head{padding:11px 13px}.manual-foot{padding:9px 13px;flex-wrap:wrap}.manual-btn{padding:6px 8px}}
+
 </style></head><body>
-<header><h1>Position Helper</h1><div class="tabs" id="tabs"></div><div class="hr"><button class="icon-btn" onclick="undo()" title="Undo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="icon-btn" onclick="redo()" title="Redo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="reset-btn" onclick="resetAll()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>Reset all</button></div></header>
+<header><h1>Position Helper</h1><div class="tabs" id="tabs"></div><div class="hr"><button class="icon-btn" onclick="undo()" title="Undo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="icon-btn" onclick="redo()" title="Redo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="reset-btn" onclick="resetAll()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>Reset all</button><button class="btn manual-btn" type="button" onclick="openManual()" title="Open manual (F1)" aria-label="Open manual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 5.2c3.1-1.1 5.8-.6 8.2 1.2v13c-2.4-1.8-5.1-2.3-8.2-1.2z"/><path d="M20.2 5.2c-3.1-1.1-5.8-.6-8.2 1.2v13c2.4-1.8 5.1-2.3 8.2-1.2z"/><path d="M12 6.4v13"/><path d="M7 9h2.4M7 12h2.4M14.6 9h2.4M14.6 12H17"/></svg>Manual</button></div></header>
 <div class="ribbon">
  <div class="pane on" data-p="Home">
   <button class="btn on" id="tSel" onclick="setTool('select')">Select</button>
   <button class="btn" onclick="undo()">Undo</button><button class="btn" onclick="redo()">Redo</button><span class="sep"></span>
-  <button class="btn" onclick="dup()">Duplicate</button><button class="btn" onclick="order(1)">Bring front</button><button class="btn" onclick="order(0)">Send back</button>
-  <button class="btn red" onclick="del()">Delete</button><span class="sep"></span>
-  <button class="btn" onclick="copyXY()">Copy X, Y</button>
+  <button class="btn" data-requires="selection" onclick="dup()">Duplicate</button><button class="btn" data-requires="selection" onclick="order(1)">Bring front</button><button class="btn" data-requires="selection" onclick="order(0)">Send back</button>
+  <button class="btn red" data-requires="selection" onclick="del()">Delete</button><span class="sep"></span>
+  <button class="btn" data-requires="selection" onclick="copyXY()">Copy X, Y</button>
  </div>
  <div class="pane" data-p="Insert" id="ins"></div>
  <div class="pane" data-p="Image">
   <button class="btn" onclick="pick('new')">Insert image</button>
-  <button class="btn" onclick="pick('fill')">Fill selected shape with image</button>
-  <button class="btn" onclick="setP('img','')">Remove image fill</button>
+  <button class="btn" data-requires="primary-shape" onclick="pick('fill')">Fill selected shape with image</button>
+  <button class="btn" data-requires="primary-image-fill" onclick="setP('img','')">Remove image fill</button>
   <span class="hint">Tip: insert a hexagon, star or heart first, then fill it. You can also paste or drop images.</span>
   <input type="file" id="file" accept="image/*" hidden>
  </div>
@@ -137,8 +191,10 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
   <label class="lbl">B<input type="number" id="cmB" min="0" max="255" value="255" style="width:58px"></label>
   <span id="cmRgb" class="hint">RGB 79, 127, 255</span><span id="cmPreview" title="Color preview"></span>
   <button class="btn" onclick="copyMadeColor()">Copy HEX</button>
-  <button class="btn" onclick="applyMadeColor('fill')">Apply fill</button>
-  <button class="btn" onclick="applyMadeColor('stroke')">Apply outline</button>
+  <button class="btn" data-requires="all-shapes" onclick="applyMadeColor('fill')">Apply fill</button>
+  <button class="btn" data-requires="primary" onclick="applyMadeColor('stroke')">Apply outline</button>
+  <button class="btn" onclick="pickScreenColor()">Eyedropper</button><span class="sep"></span>
+  <span class="lbl">Presets</span><button class="swatch" style="background:#4f7fff" title="Blue" onclick="setColorPreset('#4f7fff')"></button><button class="swatch" style="background:#20d6a1" title="Mint" onclick="setColorPreset('#20d6a1')"></button><button class="swatch" style="background:#ff7b54" title="Coral" onclick="setColorPreset('#ff7b54')"></button><button class="swatch" style="background:#a78bfa" title="Violet" onclick="setColorPreset('#a78bfa')"></button><button class="swatch" style="background:#f8fafc" title="White" onclick="setColorPreset('#f8fafc')"></button><button class="swatch" style="background:#222222" title="Dark" onclick="setColorPreset('#222222')"></button>
  </div>
  <div class="pane" data-p="Canvas">
   <label class="lbl">W<input type="number" id="cW" min="50" max="4000"></label>
@@ -148,23 +204,90 @@ main.hid #pt{right:0}main.hid #pt svg{transform:rotate(180deg)}
   <label class="lbl">Grid<input type="checkbox" id="cG"></label>
   <label class="lbl">Snap<input type="checkbox" id="cS"></label>
   <label class="lbl">Grid size<input type="number" id="cGs" min="4" max="200"></label>
+  <label class="lbl">Transparent PNG<input type="checkbox" id="pngTransparent"></label>
+  <label class="lbl">PNG scale<select id="pngScale" class="panel-select"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
   <button class="btn" onclick="exportPNG()">Export PNG</button>
  </div>
+ <div class="pane" data-p="Layers"><button class="btn" onclick="setSideMode('Layers')">Open Layers Panel</button><button class="btn" data-requires="multi-units" onclick="groupSelected()">Group</button><button class="btn" data-requires="group" onclick="ungroupSelected()">Ungroup</button><span class="hint">Manage, rename, hide, lock and reorder objects.</span></div>
+ <div class="pane" data-p="Arrange">
+  <button class="btn" data-requires="arrange" onclick="alignSelected('left')">Align left</button><button class="btn" data-requires="arrange" onclick="alignSelected('hcenter')">Center H</button><button class="btn" data-requires="arrange" onclick="alignSelected('right')">Align right</button>
+  <button class="btn" data-requires="arrange" onclick="alignSelected('top')">Align top</button><button class="btn" data-requires="arrange" onclick="alignSelected('vcenter')">Center V</button><button class="btn" data-requires="arrange" onclick="alignSelected('bottom')">Align bottom</button><span class="sep"></span>
+  <button class="btn" data-requires="three-units" onclick="distributeSelected('x')">Distribute H</button><button class="btn" data-requires="three-units" onclick="distributeSelected('y')">Distribute V</button><button class="btn" data-requires="multi-units" onclick="groupSelected()">Group</button><button class="btn" data-requires="group" onclick="ungroupSelected()">Ungroup</button>
+ </div>
+ <div class="pane" data-p="Effects">
+  <label class="lbl">Gradient<select id="fxGradientType" class="panel-select"><option value="linear">Linear</option><option value="radial">Radial</option></select></label>
+  <label class="lbl">From<input type="color" id="fxFrom" value="#4f7fff"></label><label class="lbl">To<input type="color" id="fxTo" value="#20d6a1"></label>
+  <label class="lbl">Angle<input type="number" id="fxAngle" value="45" style="width:58px"></label><button class="btn" data-requires="shape-no-image" onclick="applyGradient()">Apply gradient</button><button class="btn" data-requires="gradient" onclick="removeGradient()">Remove gradient</button><span class="sep"></span>
+  <label class="lbl">Shadow<input type="color" id="fxShadowColor" value="#000000"></label><label class="lbl">X<input type="number" id="fxShadowX" value="3" style="width:48px"></label><label class="lbl">Y<input type="number" id="fxShadowY" value="4" style="width:48px"></label><label class="lbl">Blur<input type="number" id="fxShadowBlur" value="8" min="0" style="width:52px"></label><button class="btn" data-requires="selection" onclick="applyShadow()">Apply shadow</button>
+  <label class="lbl">Object blur<input type="number" id="fxBlur" value="0" min="0" max="40" style="width:52px"></label><button class="btn" data-requires="selection" onclick="applyBlur()">Apply blur</button><button class="btn" data-requires="effects" onclick="removeEffects()">Clear effects</button>
+ </div>
+ <div class="pane" data-p="Text">
+  <label class="lbl">Font<select id="txtFont" class="panel-select"><option value="Segoe UI,system-ui,sans-serif">System</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="Courier New,monospace">Courier</option><option value="Verdana,sans-serif">Verdana</option></select></label>
+  <label class="lbl">Size<input type="number" id="txtSize" min="6" max="240" value="24" style="width:55px"></label>
+  <label class="lbl">Color<input type="color" id="txtColor" value="#ffffff"></label>
+  <label class="lbl">Align<select id="txtAlign" class="panel-select"><option value="middle">Center</option><option value="start">Left</option><option value="end">Right</option></select></label>
+  <label class="lbl">Bold<input type="checkbox" id="txtBold"></label><label class="lbl">Italic<input type="checkbox" id="txtItalic"></label>
+  <label class="lbl">Spacing<input type="number" id="txtSpacing" value="0" style="width:50px"></label><label class="lbl">Line height<input type="number" id="txtLineHeight" value="1.2" min="0.5" max="3" step="0.1" style="width:50px"></label>
+  <textarea class="panel-input" id="txtContent" rows="1" placeholder="Optional: replace selected text (Enter for a new line)" style="width:175px;height:34px;min-height:34px;resize:vertical;vertical-align:middle;line-height:1.25"></textarea><button class="btn" data-requires="text" onclick="applyTextSettings()">Apply to selected text</button>
+ </div>
+ <div class="pane" data-p="Components"><input class="panel-input" id="componentName" placeholder="Component name" style="width:145px"><button class="btn" data-requires="selection" onclick="saveComponent()">Save selection as component</button><button class="btn" onclick="setSideMode('Components')">Open component library</button><span class="hint">Save reusable groups, cards, buttons and icons.</span></div>
+ <div class="pane" data-p="Code"><button class="btn" onclick="setSideMode('Code')">Open Code Inspector</button><button class="btn" onclick="exportSVG()">Export SVG</button><button class="btn" data-requires="selection" onclick="exportCSS()">Export CSS</button><button class="btn" data-requires="selection" onclick="copyCSS()">Copy CSS</button><span class="hint">Inspect selected object markup and CSS.</span></div>
+ <div class="pane" data-p="Project"><button class="btn" onclick="exportProject()">Save project JSON</button><button class="btn" onclick="document.getElementById('projectFile').click()">Import project JSON</button><input id="projectFile" type="file" accept="application/json,.json" hidden><button class="btn" onclick="exportSVG()">Export SVG</button><span class="hint">Save and reopen the full project, including images, boards and components.</span></div>
+ <div class="pane" data-p="Artboards">
+  <label class="lbl">Current board<select id="boardSelect" class="panel-select" onchange="switchBoard(this.value)" style="width:135px"></select></label><button class="btn" onclick="addBoard()">Add board</button><button class="btn" onclick="duplicateBoard()">Duplicate</button><button class="btn red" onclick="deleteBoard()">Delete</button>
+  <label class="lbl">Name<input id="boardName" class="panel-input" value="Artboard 1" style="width:112px" onchange="renameBoard(this.value)"></label><span class="sep"></span>
+  <div class="preset-grid"><button class="btn" onclick="applyPreset(390,844,'Mobile')">Mobile</button><button class="btn" onclick="applyPreset(768,1024,'Tablet')">Tablet</button><button class="btn" onclick="applyPreset(1440,900,'Desktop')">Desktop</button><button class="btn" onclick="applyPreset(1080,1080,'Square')">Square</button><button class="btn" onclick="applyPreset(1920,1080,'HD')">HD</button></div>
+ </div>
+ <div class="pane" data-p="Guides">
+  <label class="lbl">Rulers<input type="checkbox" id="showRulers" onchange="toggleRulers(this.checked)"></label><label class="lbl">Smart snap<input type="checkbox" id="smartSnap" checked onchange="toggleSmartSnap(this.checked)"></label>
+  <label class="lbl">Vertical X<input type="number" id="guideX" value="100" style="width:60px"></label><button class="btn" onclick="addGuide('v')">Add vertical guide</button>
+  <label class="lbl">Horizontal Y<input type="number" id="guideY" value="100" style="width:60px"></label><button class="btn" onclick="addGuide('h')">Add horizontal guide</button><button class="btn red" onclick="clearGuides()">Clear guides</button>
+ </div>
+ <div class="pane" data-p="Shortcuts"><button class="btn" onclick="setSideMode('Shortcuts')">Customize shortcuts</button><span class="hint">Edit the PC keyboard shortcuts used by Position Helper.</span></div>
 </div>
 <main>
- <div id="wrap"><svg id="stage" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="gp" patternUnits="userSpaceOnUse"><path id="gpp" fill="none" stroke="#ffffff1c"/></pattern></defs><rect id="bgr"/><rect id="gridr" fill="url(#gp)"/><g id="objs"></g><g id="sel"></g><path id="om" stroke="#3ecf8e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="status"></div><div id="canvas-label"></div></div>
+ <div id="wrap"><svg id="stage" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="gp" patternUnits="userSpaceOnUse"><path id="gpp" fill="none" stroke="#ffffff1c"/></pattern></defs><rect id="bgr"/><rect id="gridr" fill="url(#gp)"/><g id="objs"></g><g id="guides"></g><g id="rulers"></g><g id="sel"></g><path id="om" stroke="#3ecf8e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="status"></div><div id="canvas-label"></div></div>
  <aside id="props"></aside><button id="pcl" onclick="closeSheet()" aria-label="Close">✕</button><button id="pt" onclick="togglePanel()" title="Show/hide panel"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
 </main>
 <nav id="mbar">
- <button class="btn" onclick="openSheet()">Properties</button><button class="btn" onclick="dup()">Duplicate</button><button class="btn" onclick="order(1)">Front</button><button class="btn" onclick="del()">Delete</button><button class="btn" onclick="undo()">Undo</button><button class="btn" onclick="redo()">Redo</button>
+ <button class="btn" onclick="openSheet()">Properties</button><button class="btn" data-requires="selection" onclick="dup()">Duplicate</button><button class="btn" data-requires="selection" onclick="order(1)">Front</button><button class="btn" data-requires="selection" onclick="del()">Delete</button><button class="btn" onclick="undo()">Undo</button><button class="btn" onclick="redo()">Redo</button>
 </nav>
 <div id="toast"></div>
 <div id="ov"><div id="mb"><div class="st">Position Helper says</div><p id="mm"></p><div id="ma"></div></div></div>
-<div id="ctx"><button onclick="dup()">Duplicate</button><button onclick="order(1)">Bring to front</button><button onclick="order(0)">Send to back</button><button onclick="snapTo('mc')">Center in canvas</button><button onclick="pick('fill')">Fill with image…</button><button onclick="openSheet();togglePanel(1)">Edit properties</button><hr><button class="dl" onclick="del()">Delete</button></div>
+<div id="manualOverlay" class="manual-overlay" aria-hidden="true" onclick="if(event.target===this)closeManual()">
+ <section class="manual-window" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+  <header class="manual-head"><div class="manual-title" id="manualTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 5.2c3.1-1.1 5.8-.6 8.2 1.2v13c-2.4-1.8-5.1-2.3-8.2-1.2z"/><path d="M20.2 5.2c-3.1-1.1-5.8-.6-8.2 1.2v13c2.4-1.8 5.1-2.3 8.2-1.2z"/><path d="M12 6.4v13"/></svg>Position Helper Manual</div><button class="manual-close" type="button" onclick="closeManual()" aria-label="Close manual">×</button></header>
+  <div class="manual-body">
+   <div class="manual-intro"><b>Welcome!</b> This guide explains every tab and the main workflow. Create objects from <b>Insert</b>, select them on the canvas, edit them in the properties panel, then export your design. On PC, hold <span class="manual-kbd">Ctrl</span> and click multiple objects to select them together. Buttons that need a selection remain dimmed until the right object or objects are selected.</div>
+   <div class="manual-grid">
+    <article class="manual-card"><h3>Home</h3><ul><li><b>Select:</b> return to normal object selection.</li><li><b>Duplicate:</b> make a copy of selected object(s), offset slightly.</li><li><b>Bring front / Send back:</b> change selected object stacking order.</li><li><b>Delete:</b> remove selected object(s).</li><li><b>Copy X, Y:</b> copy the selected object's coordinates.</li><li>Undo/Redo reverse or restore recent changes. Reset all clears the current workspace after confirmation.</li></ul></article>
+    <article class="manual-card"><h3>Insert</h3><p>Choose a rectangle, rounded rectangle, ellipse, triangle, polygon, star, arrow, heart and other shapes. Use <b>Line</b> or <b>Arrow</b> for connectors. <b>Text</b> creates a text-bearing shape. New objects appear around the canvas center; select and resize them as needed.</p></article>
+    <article class="manual-card"><h3>Image</h3><ul><li><b>Insert image:</b> add a picture as a new object.</li><li><b>Fill selected shape:</b> clip an image inside the selected shape.</li><li><b>Remove image fill:</b> clear the image from a selected image-filled shape.</li><li>You can also paste an image or drag a file onto the canvas. Use the properties panel to choose Cover or Contain fit.</li></ul></article>
+    <article class="manual-card"><h3>Draw</h3><p>Use Pencil, Pen, Marker or Highlighter to draw freehand on the canvas. Choose color, stroke size, opacity and smoothing before drawing. The Eraser removes parts of freehand strokes. Press <b>Done</b> to return to selection mode.</p></article>
+    <article class="manual-card"><h3>Color Maker</h3><p>Set a color with the Picker, HEX or RGB fields. <b>Copy HEX</b> copies the color. <b>Apply fill</b> changes the selected shape's fill; <b>Apply outline</b> changes the selected object's stroke. Preset swatches choose common colors. Eyedropper samples a screen color where the browser supports it (usually desktop + secure context).</p></article>
+    <article class="manual-card"><h3>Canvas</h3><p>Change canvas width and height, background color, coordinate origin, grid visibility and snap-to-grid. Choose transparent PNG and 1×/2×/3× scale before exporting a PNG. Canvas dimensions are in pixels.</p></article>
+    <article class="manual-card"><h3>Layers</h3><p>Each object has a layer. Rename it, hide/show it, lock/unlock it, select it, or change its front/back order. Hidden objects are not shown; locked objects cannot be moved or resized on the canvas. Grouped objects are selected and manipulated together.</p></article>
+    <article class="manual-card"><h3>Arrange</h3><p>Align one object or group to the artboard, or align two or more selected objects/groups to their shared bounds. Distribute needs at least three independent objects/groups. <b>Group</b> combines selected objects so they act together; <b>Ungroup</b> separates a selected group.</p></article>
+    <article class="manual-card"><h3>Effects</h3><p>Apply a linear or radial gradient to selected shapes without image fill. Add a drop shadow or object blur to selected objects. <b>Remove gradient</b> and <b>Clear effects</b> remove effects from the selection. Controls dim when the selected objects cannot use that action.</p></article>
+    <article class="manual-card"><h3>Text</h3><p>Select a shape, then choose font, size, color, alignment, bold/italic, letter spacing and line height. Enter replacement text in the content field if needed, then press <b>Apply to selected text</b>. A shape can hold text even if it started empty.</p></article>
+    <article class="manual-card"><h3>Components</h3><p>Select one or more objects and save them with a component name. Open the component library in the right panel to insert a saved component onto the current artboard or remove it from the library.</p></article>
+    <article class="manual-card"><h3>Code</h3><p>Open Code Inspector to view SVG markup or CSS properties. With no selection, SVG mode shows the full artboard. With selected objects, it shows the selection. CSS copy/export requires at least one selected object. SVG export saves the artboard as a vector file.</p></article>
+    <article class="manual-card"><h3>Project</h3><p><b>Save project JSON</b> downloads the editable project, including objects, images, artboards and components. <b>Import project JSON</b> reopens a compatible project file. Keep a backup before importing because import replaces the current project state.</p></article>
+    <article class="manual-card"><h3>Artboards</h3><p>Create, switch, rename, duplicate or delete artboards. Choose Mobile, Tablet, Desktop, Square or HD to set common canvas dimensions. Each artboard keeps its own objects and canvas settings. At least one artboard must remain.</p></article>
+    <article class="manual-card"><h3>Guides</h3><p>Turn rulers on/off, enable smart snapping, add a vertical guide at an X position or horizontal guide at a Y position, and clear guides. Smart snapping aligns moving objects with nearby object edges/centers and guides.</p></article>
+    <article class="manual-card"><h3>Shortcuts</h3><p>Open the Shortcuts panel to change supported PC keyboard shortcuts. Click a shortcut field and press a key combination. Use Reset defaults to restore the built-in combinations.</p></article>
+    <article class="manual-card"><h3>Selection & movement</h3><ul><li>Click an object to select it. Drag a selected object to move it.</li><li>On PC, hold <span class="manual-kbd">Ctrl</span> and click other objects to add/remove them from selection.</li><li>Drag any selected object to move the whole selection. Resize handles are shown for a single selected shape.</li><li>Arrow keys nudge selected objects; <span class="manual-kbd">Shift</span> = 10 px, <span class="manual-kbd">Alt</span> = 1 px.</li><li>Right-click an object for quick actions. On touch devices, use the Properties drawer and bottom action bar.</li></ul></article>
+    <article class="manual-card"><h3>Keyboard shortcuts</h3><ul><li><span class="manual-kbd">Ctrl + Z</span> Undo</li><li><span class="manual-kbd">Ctrl + Shift + Z</span> Redo</li><li><span class="manual-kbd">Ctrl + D</span> Duplicate</li><li><span class="manual-kbd">Ctrl + G</span> Group</li><li><span class="manual-kbd">Ctrl + Shift + G</span> Ungroup</li><li><span class="manual-kbd">Ctrl + A</span> Select all</li><li><span class="manual-kbd">Ctrl + S</span> Save project JSON</li><li><span class="manual-kbd">Ctrl + Shift + E</span> Export SVG</li><li><span class="manual-kbd">F1</span> Open this manual · <span class="manual-kbd">Esc</span> Close it</li></ul></article>
+   </div>
+  </div>
+  <div class="manual-foot"><span>Position Helper · Built-in user guide</span><span>Tip: disabled buttons explain which selection is needed in their tooltip.</span></div>
+ </section>
+</div>
+<div id="ctx"><button onclick="dup()">Duplicate</button><button onclick="order(1)">Bring to front</button><button onclick="order(0)">Send to back</button><button onclick="snapTo('mc')">Center in canvas</button><button data-requires="primary-shape" onclick="pick('fill')">Fill with image…</button><button onclick="openSheet();togglePanel(1)">Edit properties</button><hr><button class="dl" onclick="del()">Delete</button></div>
 <script>
 const $=s=>document.querySelector(s),stage=$('#stage'),props=$('#props');
-let S={W:854,H:480,bg:'#000000',grid:1,snap:0,gs:40,origin:'tl',objs:[]},sel=null,uid=1,scale=1,tool='select',act=null,lp,hist=[],hi=-1,pickMode;
-const dt={tool:'pen'},mob=()=>matchMedia('(max-width:768px),(pointer:coarse)').matches;
+let S={W:854,H:480,bg:'#000000',grid:1,snap:0,gs:40,origin:'tl',objs:[],guides:[],smartSnap:1,showRulers:0,components:[],boards:[],activeBoard:'board-1',nextGroupId:1,shortcuts:null},sel=null,sels=new Set(),uid=1,scale=1,tool='select',act=null,lp,hist=[],hi=-1,pickMode,sideMode='Properties';
+const dt={tool:'pen'};let idToken=0;const uniqueToken=prefix=>`${prefix}-${Date.now().toString(36)}-${(++idToken).toString(36)}`,mob=()=>matchMedia('(max-width:768px),(pointer:coarse)').matches;
 const P=a=>'M'+a.map(p=>p[0].toFixed(4)+','+p[1].toFixed(4)).join('L')+'Z';
 const reg=(n,r0=-90,inner)=>{const a=[],k=inner?n*2:n;for(let i=0;i<k;i++){const g=(r0+i*360/k)*Math.PI/180,r=inner&&i%2?inner*.5:.5;a.push([.5+r*Math.cos(g),.5+r*Math.sin(g)])}return P(a)};
 const SH={triangle:()=>P([[.5,0],[1,1],[0,1]]),rtri:()=>P([[0,0],[1,1],[0,1]]),diamond:()=>P([[.5,0],[1,.5],[.5,1],[0,.5]]),
@@ -174,40 +297,75 @@ cross:()=>P([[.33,0],[.67,0],[.67,.33],[1,.33],[1,.67],[.67,.67],[.67,1],[.33,1]
 bubble:()=>P([[0,0],[1,0],[1,.75],[.4,.75],[.15,1],[.2,.75],[0,.75]]),heart:()=>'M.5,.25C.5,0 0,0 0,.32C0,.6 .4,.8 .5,1C.6,.8 1,.6 1,.32C1,0 .5,0 .5,.25Z'};
 const NAMES=['rect','round','ellipse',...Object.keys(SH)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const get=id=>S.objs.find(o=>o.id===id),cur=()=>get(sel);
+const get=id=>S.objs.find(o=>o.id===id),cur=()=>get(sel),selectedObjs=()=>S.objs.filter(o=>sels.has(o.id));
+function idsForObject(id){const o=get(id);return o?.groupId?S.objs.filter(q=>q.groupId===o.groupId).map(q=>q.id):[id]}
+function boundsOfObjects(objects){if(!objects.length)return{x:0,y:0,w:0,h:0};const bs=objects.map(bb),x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y)),r=Math.max(...bs.map(b=>b.x+b.w)),bt=Math.max(...bs.map(b=>b.y+b.h));return{x,y,w:r-x,h:bt-y}}
+function arrangeObjectBounds(o){
+ const b=bb(o),angle=((Number(o.rot)||0)%360)*Math.PI/180;if(Math.abs(angle)<1e-8)return{x:b.x,y:b.y,w:b.w,h:b.h};
+ const cx=b.x+b.w/2,cy=b.y+b.h/2,cs=Math.cos(angle),sn=Math.sin(angle);
+ // An ellipse's rotated visual bounds are tighter than the rotated bounds of its enclosing box.
+ if(o.type==='shape'&&o.shape==='ellipse'){
+  const rx=b.w/2,ry=b.h/2,ex=Math.sqrt(rx*rx*cs*cs+ry*ry*sn*sn),ey=Math.sqrt(rx*rx*sn*sn+ry*ry*cs*cs);
+  return{x:cx-ex,y:cy-ey,w:2*ex,h:2*ey};
+ }
+ let pts;if(o.type==='line')pts=[[o.x1,o.y1],[o.x2,o.y2]];else if(o.type==='path')pts=o.pts||[];else pts=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]];
+ if(!pts.length)return{x:b.x,y:b.y,w:b.w,h:b.h};
+ const r=pts.map(([x,y])=>{const dx=x-cx,dy=y-cy;return[cx+dx*cs-dy*sn,cy+dx*sn+dy*cs]});
+ const xs=r.map(p=>p[0]),ys=r.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};
+}
+function unionBounds(boxes){if(!boxes.length)return{x:0,y:0,w:0,h:0};const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y)),r=Math.max(...boxes.map(b=>b.x+b.w)),bt=Math.max(...boxes.map(b=>b.y+b.h));return{x,y,w:r-x,h:bt-y};}
+function selectionUnits(objects=selectedObjs()){const map=new Map();for(const o of objects){const key=o.groupId?'group:'+o.groupId:'object:'+o.id;if(!map.has(key))map.set(key,[]);map.get(key).push(o)}return[...map.entries()].map(([key,members])=>({key,objects:members,bounds:unionBounds(members.map(arrangeObjectBounds)),locked:members.some(o=>o.locked)}));}
+function moveUnit(unit,dx,dy){unit.objects.forEach(o=>shift(o,dx,dy));}
+function downloadBlob(name,blob){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function clone(v){return structuredClone(v)}
 function unit(o,at=''){const sh=o.shape;if(sh=='rect'||sh=='round'){const r=sh=='round'?(o.rx??16):(o.rx||0);return `<rect width="1" height="1" rx="${r/o.w}" ry="${r/o.h}" ${at}/>`}
  if(sh=='ellipse')return `<ellipse cx=".5" cy=".5" rx=".5" ry=".5" ${at}/>`;return `<path d="${SH[sh](o)}" ${at}/>`}
 const dash=o=>o.dash=='dash'?'10 6':o.dash=='dot'?'2 6':'none';
 function pd(p,sm){if(p.length<2)return `M${p[0]}L${p[0][0]+.1},${p[0][1]}`;if(!sm)return 'M'+p.join('L');let d=`M${p[0]}`;for(let i=1;i<p.length-1;i++)d+=`Q${p[i]} ${(p[i][0]+p[i+1][0])/2},${(p[i][1]+p[i+1][1])/2}`;return d+`L${p[p.length-1]}`}
 function svgOf(o){const id=o.id;
+ const hidden=o.visible===false?'display="none"':'';
+ const fx=[];let filter='';
+ if(o.gradient&&o.type=='shape'&&!o.img){const g=o.gradient;fx.push(g.type==='radial'?`<radialGradient id="grad${id}"><stop offset="0%" stop-color="${g.from}"/><stop offset="100%" stop-color="${g.to}"/></radialGradient>`:`<linearGradient id="grad${id}" gradientTransform="rotate(${Number(g.angle)||0} .5 .5)"><stop offset="0%" stop-color="${g.from}"/><stop offset="100%" stop-color="${g.to}"/></linearGradient>`)}
+ if(o.shadow||Number(o.blur)>0){const sh=o.shadow||{},blur=Math.max(0,Number(o.blur)||0),sb=Math.max(0,Number(sh.blur)||0),dx=Number(sh.x)||0,dy=Number(sh.y)||0,shadowOn=!!sh.color&&(sb+Math.abs(dx)+Math.abs(dy)>0);let body='';if(blur>0)body+=`<feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="sourceBlur"/>`;const sourceNode=blur>0?'sourceBlur':'SourceGraphic';if(shadowOn){body+=`<feGaussianBlur in="${blur>0?'sourceBlur':'SourceAlpha'}" stdDeviation="${Math.max(.1,sb)}" result="shadowBlur"/><feOffset in="shadowBlur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feFlood flood-color="${sh.color}" flood-opacity="${sh.opacity??.55}" result="shadowColor"/><feComposite in="shadowColor" in2="offsetBlur" operator="in" result="shadow"/>`;}body+=shadowOn?`<feMerge><feMergeNode in="shadow"/><feMergeNode in="${sourceNode}"/></feMerge>`:`<feMerge><feMergeNode in="${sourceNode}"/></feMerge>`;fx.push(`<filter id="fx${id}" x="-60%" y="-60%" width="220%" height="220%">${body}</filter>`);filter=`filter="url(#fx${id})"`}
+ const defs=fx.length?`<defs>${fx.join('')}</defs>`:'';
  if(o.type=='line'){const m=`<marker id="m${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${o.ah}" markerHeight="${o.ah}" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${o.stroke}"/></marker>`,c=`x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}"`,b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2;
-  return `<g data-id="${id}" opacity="${o.op}" transform="rotate(${Number(o.rot)||0} ${cx} ${cy})">${m}<line ${c} stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-dasharray="${dash(o)}" ${o.a1?`marker-start="url(#m${id})"`:''} ${o.a2?`marker-end="url(#m${id})"`:''}/><line ${c} stroke="transparent" stroke-width="${Math.max(16,o.sw)}"/></g>`}
- if(o.type=='path'){const d=pd(o.pts,o.sm),b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2;return `<g data-id="${id}" opacity="${o.op}" transform="rotate(${Number(o.rot)||0} ${cx} ${cy})"><path d="${d}" fill="none" stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="${Math.max(20,o.sw)}" stroke-linecap="round" stroke-linejoin="round"/></g>`}
- const cx=o.x+o.w/2,cy=o.y+o.h/2;let s=`<g data-id="${id}" opacity="${o.op}" transform="rotate(${o.rot||0} ${cx} ${cy})">`;
+  return `${defs}<g data-id="${id}" ${hidden} ${filter} opacity="${o.op}" transform="rotate(${Number(o.rot)||0} ${cx} ${cy})">${m}<line ${c} stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-dasharray="${dash(o)}" ${o.a1?`marker-start="url(#m${id})"`:''} ${o.a2?`marker-end="url(#m${id})"`:''}/><line ${c} stroke="transparent" stroke-width="${Math.max(16,o.sw)}"/></g>`}
+ if(o.type=='path'){const d=pd(o.pts,o.sm),b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2;return `${defs}<g data-id="${id}" ${hidden} ${filter} opacity="${o.op}" transform="rotate(${Number(o.rot)||0} ${cx} ${cy})"><path d="${d}" fill="none" stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="${o.cap}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="${Math.max(20,o.sw)}" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+ const cx=o.x+o.w/2,cy=o.y+o.h/2;let s=`${defs}<g data-id="${id}" ${hidden} ${filter} opacity="${o.op}" transform="rotate(${o.rot||0} ${cx} ${cy})">`;
  if(o.img)s+=`<clipPath id="c${id}" clipPathUnits="objectBoundingBox">${unit(o)}</clipPath><image href="${o.img}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="xMidYMid ${o.fit||'slice'}" clip-path="url(#c${id})"/>`;
- s+=`<g transform="translate(${o.x} ${o.y}) scale(${o.w} ${o.h})">${unit(o,`fill="${o.img?'transparent':o.fill}" fill-opacity="${o.img?1:o.fo}" stroke="${o.sw>0?o.stroke:'none'}" stroke-width="${o.sw}" stroke-dasharray="${dash(o)}" vector-effect="non-scaling-stroke"`)}</g>`;
- if(o.text)s+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${o.fs}" font-weight="${o.bold?700:400}" fill="${o.tc}" font-family="Segoe UI,system-ui,sans-serif" pointer-events="none">${esc(o.text)}</text>`;
+ s+=`<g transform="translate(${o.x} ${o.y}) scale(${o.w} ${o.h})">${unit(o,`fill="${o.img?'transparent':o.gradient?`url(#grad${id})`:o.fill}" fill-opacity="${o.img?1:o.fo}" stroke="${o.sw>0?o.stroke:'none'}" stroke-width="${o.sw}" stroke-dasharray="${dash(o)}" vector-effect="non-scaling-stroke"`)}</g>`;
+ if(o.text){const lines=String(o.text).split('\n'),align=o.textAlign||'middle',tx=align==='start'?o.x+8:align==='end'?o.x+o.w-8:cx,lineH=(Number(o.lineHeight)||1.2)*(Number(o.fs)||18),startY=cy-(lines.length-1)*lineH/2;s+=`<text x="${tx}" y="${startY}" text-anchor="${align}" dominant-baseline="central" font-size="${o.fs||18}" font-weight="${o.bold?700:400}" font-style="${o.italic?'italic':'normal'}" letter-spacing="${Number(o.letterSpacing)||0}" fill="${o.tc||'#ffffff'}" font-family="${esc(o.fontFamily||'Segoe UI,system-ui,sans-serif')}" pointer-events="none">${lines.map((line,i)=>`<tspan x="${tx}" dy="${i?lineH:0}">${esc(line)}</tspan>`).join('')}</text>`}
  return s+'</g>'}
 function bb(o){if(o.type=='line')return{x:Math.min(o.x1,o.x2),y:Math.min(o.y1,o.y2),w:Math.abs(o.x2-o.x1),h:Math.abs(o.y2-o.y1)};
  if(o.type=='path'){const xs=o.pts.map(p=>p[0]),ys=o.pts.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y}}return o}
+function drawRulerMarkup(){let h='<g opacity=".92"><rect x="0" y="0" width="'+S.W+'" height="18" fill="#202a38"/><rect x="0" y="0" width="18" height="'+S.H+'" fill="#202a38"/><path d="M18 0V18H0" fill="none" stroke="#607080"/>';
+ for(let x=20;x<S.W;x+=10){const major=x%50===0;h+=`<path d="M${x} 18v-${major?9:4}" stroke="#b7c6d8" stroke-width=".7"/>`;if(major)h+=`<text x="${x+2}" y="9" fill="#dbe6f5" font-size="7">${x}</text>`}
+ for(let y=20;y<S.H;y+=10){const major=y%50===0;h+=`<path d="M18 ${y}h-${major?9:4}" stroke="#b7c6d8" stroke-width=".7"/>`;if(major)h+=`<text x="9" y="${y-2}" fill="#dbe6f5" font-size="7" text-anchor="middle" transform="rotate(-90 9 ${y-2})">${y}</text>`}
+ return h+'</g>'}
 function render(){
  stage.setAttribute('viewBox',`0 0 ${S.W} ${S.H}`);stage.setAttribute('width',S.W*scale);stage.setAttribute('height',S.H*scale);
  for(const r of['bgr','gridr']){const e=$('#'+r);e.setAttribute('width',S.W);e.setAttribute('height',S.H)}
  $('#bgr').setAttribute('fill',S.bg);$('#gridr').style.display=S.grid?'':'none';
  $('#gp').setAttribute('width',S.gs);$('#gp').setAttribute('height',S.gs);$('#gpp').setAttribute('d',`M${S.gs} 0H0V${S.gs}`);
  $('#objs').innerHTML=S.objs.map(svgOf).join('');
+ $('#guides').innerHTML=(S.guides||[]).map((g,i)=>g.axis==='v'?`<line x1="${g.pos}" y1="0" x2="${g.pos}" y2="${S.H}" stroke="#3ecf8e" stroke-width="1.2" stroke-dasharray="7 5" opacity=".9"/>`:`<line x1="0" y1="${g.pos}" x2="${S.W}" y2="${g.pos}" stroke="#3ecf8e" stroke-width="1.2" stroke-dasharray="7 5" opacity=".9"/>`).join('');
+ $('#rulers').innerHTML=S.showRulers?drawRulerMarkup():'';
  const [ox,oy]={tl:[0,0],tr:[S.W,0],bl:[0,S.H],br:[S.W,S.H],c:[S.W/2,S.H/2]}[S.origin],k=9/scale;
  $('#om').setAttribute('d',`M${ox-k},${oy}H${ox+k}M${ox},${oy-k}V${oy+k}`);
- const o=cur(),hs=(mob()?16:9)/scale;let s='';
- if(o){const b=bb(o),line=`stroke="#4f7fff" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"`,cx=b.x+b.w/2,cy=b.y+b.h/2,rot=Number(o.rot)||0;
+ const o=cur(),hs=(mob()?16:9)/scale,chosen=selectedObjs();let s='';
+ const line=`stroke="#4f7fff" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"`;
+ if(chosen.length>1){
+  for(const q of chosen){const b=bb(q),cx=b.x+b.w/2,cy=b.y+b.h/2,rot=Number(q.rot)||0;
+   s+=`<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${line} stroke-dasharray="5 4" pointer-events="none"/></g>`}
+ }else if(o){const b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2,rot=Number(o.rot)||0;
   const H=(n,x,y)=>`<rect data-h="${n}" x="${x-hs/2}" y="${y-hs/2}" width="${hs}" height="${hs}" fill="#fff" stroke="#4f7fff" vector-effect="non-scaling-stroke" style="cursor:${n.length>1&&n!='p1'&&n!='p2'?'nwse':'move'}-resize"/>`;
   if(o.type=='line')s=`<g transform="rotate(${rot} ${cx} ${cy})">${H('p1',o.x1,o.y1)}${H('p2',o.x2,o.y2)}</g>`;
   else{s=`<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${line} stroke-dasharray="5 4" pointer-events="none"/>`;
    if(o.type=='shape')for(const[n,fx,fy]of[['tl',0,0],['t',.5,0],['tr',1,0],['l',0,.5],['r',1,.5],['bl',0,1],['b',.5,1],['br',1,1]])s+=H(n,b.x+b.w*fx,b.y+b.h*fy);s+='</g>'}
  }
  $('#sel').innerHTML=s;
- const c=o?oc(o):null;$('#status').textContent=`${S.W}×${S.H}  ·  ${Math.round(scale*100)}%`+(c?`  ·  X ${Math.round(c[0])}  Y ${Math.round(c[1])}`:'');
- stage.classList.toggle('draw',tool=='draw')}
+ const c=o?oc(o):null;$('#status').textContent=`${S.W}×${S.H}  ·  ${Math.round(scale*100)}%`+(chosen.length>1?`  ·  ${chosen.length} selected`:c?`  ·  X ${Math.round(c[0])}  Y ${Math.round(c[1])}`:'');
+ stage.classList.toggle('draw',tool=='draw');if(sideMode==='Code')refreshCodePanel();if(sideMode==='Layers')buildLayersPanel();updateActionAvailability()}
 function fit(){const w=$('#wrap');scale=Math.min((w.clientWidth-24)/S.W,(w.clientHeight-24)/S.H,2);$('#canvas-label').textContent=`${S.W} × ${S.H} px  (scale ${scale.toFixed(2)}x)`;render()}
 // origin coords
 const sgn=()=>[/r/.test(S.origin)&&S.origin!='c'?-1:1,/b/.test(S.origin)?-1:1];
@@ -216,36 +374,44 @@ function shift(o,dx,dy){if(o.type=='line'){o.x1+=dx;o.x2+=dx;o.y1+=dy;o.y2+=dy}e
 const snp=v=>S.snap?Math.round(v/S.gs)*S.gs:v;
 // pointer
 function pt(e){const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/scale,(e.clientY-r.top)/scale]}
-stage.addEventListener('contextmenu',e=>{e.preventDefault();const g=e.target.closest('[data-id]');if(!g||tool=='draw')return;select(+g.dataset.id);const c=$('#ctx');c.style.display='block';c.style.left=Math.min(e.clientX,innerWidth-200)+'px';c.style.top=Math.min(e.clientY,innerHeight-c.offsetHeight-8)+'px'});
+stage.addEventListener('contextmenu',e=>{e.preventDefault();const g=e.target.closest('[data-id]');if(!g||tool=='draw')return;const id=+g.dataset.id;if(sels.has(id)){sel=id;render();buildProps()}else select(id);const c=$('#ctx');c.style.display='block';c.style.left=Math.min(e.clientX,innerWidth-200)+'px';c.style.top=Math.min(e.clientY,innerHeight-c.offsetHeight-8)+'px'});
 addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))$('#ctx').style.display='none'},true);
 $('#ctx').addEventListener('click',()=>$('#ctx').style.display='none');
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
 function originHtml(){return `<div class="sec"><div class="st">Coordinate origin</div><div class="og">${[['tl','Top-Left'],['c','Center'],['tr','Top-Right'],['bl','Bot-Left'],['',''],['br','Bot-Right']].map(([k,l])=>k?`<button class="ob${S.origin==k?' on':''}" onclick="setOrigin('${k}')">${l}</button>`:'<span></span>').join('')}</div></div>`}
 function setOrigin(k){S.origin=k;$('#cO').value=k;commit();render();buildProps()}
-function snapTo(p){const o=cur();if(!o)return modal('Create or select an object first.');const b=bb(o),x={l:0,c:(S.W-b.w)/2,r:S.W-b.w}[p[1]],y={t:0,m:(S.H-b.h)/2,b:S.H-b.h}[p[0]];shift(o,x-b.x,y-b.y);commit();render();fillProps()}
+function snapTo(p){const units=selectionUnits();if(!units.length)return modal('Create or select an object first.');if(units.some(u=>u.locked))return toast('Unlock selected layers before moving');const b=unionBounds(units.map(u=>u.bounds)),x={l:0,c:(S.W-b.w)/2,r:S.W-b.w}[p[1]],y={t:0,m:(S.H-b.h)/2,b:S.H-b.h}[p[0]],dx=x-b.x,dy=y-b.y;units.forEach(u=>moveUnit(u,dx,dy));commit();render();fillProps()}
 function togglePanel(open){if(mob()){if(open===1)openSheet();else props.classList.toggle('sheet');return}const m=$('main');open===1?m.classList.remove('hid'):m.classList.toggle('hid');setTimeout(fit,270)}
 function modal(msg,ok){$('#mm').textContent=msg;$('#ma').innerHTML=ok?'<button class="btn" id="mc">Cancel</button><button class="btn dz" id="mo">Reset</button>':'<button class="btn on" id="mc">OK</button>';$('#ov').classList.add('on');$('#mc').onclick=()=>$('#ov').classList.remove('on');if(ok)$('#mo').onclick=()=>{$('#ov').classList.remove('on');ok()}}
 $('#ov').onpointerdown=e=>{if(e.target.id=='ov')$('#ov').classList.remove('on')};
 stage.onpointerdown=e=>{if(e.button>0)return;const[px,py]=pt(e);stage.setPointerCapture(e.pointerId);
  if(tool=='draw'){if(dt.tool=='eraser'){act={t:'er'};erase(e);return}
-  const o={id:uid++,type:'path',pts:[[px,py]],stroke:$('#dColor').value,sw:+$('#dSize').value||3,op:+$('#dOp').value,cap:dt.tool=='marker'?'square':'round',sm:$('#dSm').checked};S.objs.push(o);act={t:'dr',o};render();return}
+  const o={id:uid++,type:'path',pts:[[px,py]],stroke:$('#dColor').value,sw:+$('#dSize').value||3,op:+$('#dOp').value,cap:dt.tool=='marker'?'square':'round',sm:$('#dSm').checked,visible:true,locked:false};S.objs.push(o);act={t:'dr',o};render();return}
  const h=e.target.dataset.h,g=e.target.closest('[data-id]');
- if(h&&cur()){act={t:'rs',h,o:cur(),s:structuredClone(cur()),p:[px,py]};return}
- if(g){select(+g.dataset.id);act={t:'mv',o:cur(),s:structuredClone(cur()),p:[px,py],moved:0};clearTimeout(lp);return}
+ if(h&&cur()&&sels.size<=1){if(cur().locked){toast('Unlock this layer before resizing');return}act={t:'rs',h,o:cur(),s:structuredClone(cur()),p:[px,py]};return}
+ if(g){const id=+g.dataset.id,target=get(id);if(!target)return;
+  if(e.ctrlKey&&!mob()){
+   const ids=idsForObject(id),all=ids.every(x=>sels.has(x));
+   if(all){ids.forEach(x=>sels.delete(x));if(sel===id)sel=[...sels].at(-1)??null;render();buildProps();if(sel==null)props.classList.remove('sheet');return}
+   ids.forEach(x=>sels.add(x));sel=id;render();buildProps();
+  }else if(sels.size>1&&sels.has(id)){sel=id;render();buildProps()}else select(id);
+  if(selectedObjs().some(q=>q.locked)){toast('Unlock every selected layer before moving');return}
+  const items=selectedObjs().map(q=>({id:q.id,s:structuredClone(q)}));
+  act={t:'mv',o:cur(),s:structuredClone(cur()),items,p:[px,py],moved:0};clearTimeout(lp);return}
  select(null)};
 stage.onpointermove=e=>{if(!act)return;const[px,py]=pt(e);
  if(act.t=='dr'){act.o.pts.push([+px.toFixed(1),+py.toFixed(1)]);render();return}
  if(act.t=='er')return erase(e);
  const o=act.o,s=act.s;let dx=px-act.p[0],dy=py-act.p[1];if(act.t=='rs'&&(Number(o.rot)||0)){const a=-(Number(o.rot)||0)*Math.PI/180,rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);dx=rx;dy=ry}if(Math.hypot(px-act.p[0],py-act.p[1])*scale>3)act.moved=1;if(!act.moved&&act.t=='mv')return;
- if(act.t=='mv'){if(o.type=='shape'){o.x=snp(s.x+dx);o.y=snp(s.y+dy)}else{Object.assign(o,structuredClone(s));shift(o,snp(dx),snp(dy))}}
+ if(act.t=='mv'){const items=act.items||[{id:o.id,s}],mv=smartSnapDelta(items,dx,dy);let moveDx=mv.dx,moveDy=mv.dy;if(S.snap){const moving=unionBounds(items.map(item=>arrangeObjectBounds(item.s)));moveDx=snp(moving.x+moveDx)-moving.x;moveDy=snp(moving.y+moveDy)-moving.y}for(const item of items){const target=get(item.id);if(!target)continue;Object.assign(target,structuredClone(item.s));shift(target,moveDx,moveDy)}}
  else if(o.type=='line'){const k=act.h=='p1'?1:2;o['x'+k]=snp(s['x'+k]+dx);o['y'+k]=snp(s['y'+k]+dy);if(e.shiftKey){const ok=3-k;if(Math.abs(o['x'+k]-o['x'+ok])>Math.abs(o['y'+k]-o['y'+ok]))o['y'+k]=o['y'+ok];else o['x'+k]=o['x'+ok]}}
  else{const h=act.h;if(h.includes('l')){o.x=Math.min(snp(s.x+dx),s.x+s.w-4);o.w=s.x+s.w-o.x}if(h.includes('r'))o.w=Math.max(4,snp(s.x+s.w+dx)-s.x);
   if(h.includes('t')){o.y=Math.min(snp(s.y+dy),s.y+s.h-4);o.h=s.y+s.h-o.y}if(h.includes('b'))o.h=Math.max(4,snp(s.y+s.h+dy)-s.y);
-  if((e.shiftKey||o.lock)&&h.length==2){o.h=o.w*s.h/s.w;if(h.includes('t'))o.y=s.y+s.h-o.h}}
+  if(e.shiftKey||o.lock){const ratio=s.w/s.h;if(h.length===1){if(h==='l'||h==='r'){o.h=Math.max(4,o.w/ratio);o.y=s.y+(s.h-o.h)/2;if(h==='l')o.x=s.x+s.w-o.w;else o.x=s.x}else{ o.w=Math.max(4,o.h*ratio);o.x=s.x+(s.w-o.w)/2;if(h==='t')o.y=s.y+s.h-o.h;else o.y=s.y}}else{const rw=Math.abs(o.w-s.w)/s.w,rh=Math.abs(o.h-s.h)/s.h;if(rw>=rh)o.h=Math.max(4,o.w/ratio);else o.w=Math.max(4,o.h*ratio);o.x=h.includes('l')?s.x+s.w-o.w:s.x;o.y=h.includes('t')?s.y+s.h-o.h:s.y}}}
  render();fillProps()};
 stage.onpointerup=stage.onpointercancel=()=>{clearTimeout(lp);if(act&&(act.t!='mv'||act.moved)&&!(act.t=='er'&&!act.erased))commit();act=null};
 function erase(e){const[px,py]=pt(e),R=+$('#eSize').value||12;let hit=0,out=[];
- for(const o of S.objs){if(o.type!='path'){out.push(o);continue}
+ for(const o of S.objs){if(o.type!='path'||o.locked||o.visible===false){out.push(o);continue}
   const r=R+o.sw/2,d=[];
   for(let i=0;i<o.pts.length;i++){const a=o.pts[i],b=o.pts[i+1];d.push(a);if(b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(r/2));for(let k=1;k<n;k++)d.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}}
   const runs=[];let c=[],h=0;
@@ -255,18 +421,19 @@ function erase(e){const[px,py]=pt(e),R=+$('#eSize').value||12;let hit=0,out=[];
   runs.filter(q=>q.length>1).forEach((pts,i)=>out.push({...o,id:i?uid++:o.id,pts:pts.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)])}))}
  if(hit){S.objs=out;if(act)act.erased=1;render()}}
 // selection & props
-function select(id){sel=id;if(id&&mob()&&navigator.vibrate)navigator.vibrate(8);render();buildProps();if(!id)props.classList.remove('sheet')}
+function select(id){sels=new Set(id==null?[]:idsForObject(id));sel=id;if(id&&mob()&&navigator.vibrate)navigator.vibrate(8);render();buildProps();if(id==null)props.classList.remove('sheet')}
+function selectMany(ids,primary){const all=new Set();ids.forEach(id=>idsForObject(id).forEach(x=>all.add(x)));sels=all;sel=primary??[...sels].at(-1)??null;render();buildProps();}
 function closeSheet(){props.classList.remove('sheet')}
 function openSheet(){buildProps();props.classList.add('sheet')}
-const SF=[['Size'],['Width','w','n'],['Height','h','n'],['Rotate','rot','n'],['Lock ratio','lock','b'],['Fill'],['Fill','fill','c'],['Fill opacity','fo','r'],['Image fit','fit','s:slice=Cover,meet=Contain'],['Outline'],['Stroke','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Opacity','op','r'],['Text'],['Text','text','t'],['Size','fs','n'],['Color','tc','c'],['Bold','bold','b']];
+const SF=[['Size'],['Width','w','n'],['Height','h','n'],['Rotate','rot','n'],['Lock ratio','lock','b'],['Fill'],['Fill','fill','c'],['Fill opacity','fo','r'],['Image fit','fit','s:slice=Cover,meet=Contain'],['Outline'],['Stroke','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Opacity','op','r'],['Text'],['Text','text','t'],['Size','fs','n'],['Color','tc','c'],['Bold','bold','b'],['Italic','italic','b']];
 const LF=[['Line'],['X1','x1','n'],['Y1','y1','n'],['X2','x2','n'],['Y2','y2','n'],['Rotate','rot','n'],['Color','stroke','c'],['Width','sw','n'],['Style','dash','s:solid,dash,dot'],['Cap','cap','s:round,butt,square'],['Start arrow','a1','b'],['End arrow','a2','b'],['Arrow size','ah','n'],['Opacity','op','r']];
 const PF=[['Stroke'],['Rotate','rot','n'],['Color','stroke','c'],['Width','sw','n'],['Opacity','op','r'],['Smooth','sm','b']];
 function fields(o){if(o.type=='line')return LF;if(o.type=='path')return PF;const f=[...SF];
  if(o.shape=='ellipse')f.splice(3,0,['Radius','radius','n']);
  if(o.shape=='rect'||o.shape=='round')f.splice(5,0,['Corners','rx','n']);if(o.shape=='polygon'||o.shape=='star')f.splice(5,0,['Points','sides','n']);if(o.shape=='star')f.splice(6,0,['Inner','inner','r']);
  return f.filter(x=>x[1]!='fit'||o.img)}
-function buildProps(){const o=cur();
- if(!o){props.innerHTML=originHtml()+`<div class="sec"><div class="st">Info</div><div class="hintbox">${mob()?'Tap an object, then press <b>Properties</b>, or long-press it.':'Left-click any object to edit it here. Right-click for quick actions.'} Add shapes and lines from <b>Insert</b>, pictures from <b>Image</b>, freehand from <b>Draw</b>. Arrow keys nudge (<b>Shift</b> = 10px, <b>Alt</b> = 1px).</div></div>`;return}
+function buildProps(){if(sideMode==='Layers')return buildLayersPanel();if(sideMode==='Code')return buildCodePanel();if(sideMode==='Components')return buildComponentsPanel();if(sideMode==='Shortcuts')return buildShortcutsPanel();const chosen=selectedObjs();if(chosen.length>1){props.innerHTML=originHtml()+`<div class="sec"><div class="st">Multiple selection</div><h3>${chosen.length} objects selected</h3><div class="hintbox">Drag any selected object to move them together. On PC, hold <b>Ctrl</b> and click objects to add or remove them from the selection. Select a single object to edit its individual properties.</div><div class="grid2"><button class="btn" data-requires="selection" onclick="dup()">Duplicate</button><button class="btn red" data-requires="selection" onclick="del()">Delete</button><button class="btn" data-requires="selection" onclick="order(1)">Front</button><button class="btn" data-requires="selection" onclick="order(0)">Back</button><button class="btn" data-requires="multi-units" onclick="groupSelected()">Group</button><button class="btn" data-requires="group" onclick="ungroupSelected()">Ungroup</button></div></div>`;return}const o=cur();
+ if(!o){props.innerHTML=originHtml()+`<div class="sec"><div class="st">Info</div><div class="hintbox">${mob()?'Tap an object, then press <b>Properties</b>.':'Left-click any object to edit it here. Hold <b>Ctrl</b> and click more objects to select them together. Right-click for quick actions.'} Add shapes and lines from <b>Insert</b>, pictures from <b>Image</b>, freehand from <b>Draw</b>. Arrow keys nudge (<b>Shift</b> = 10px, <b>Alt</b> = 1px).</div></div>`;return}
  let h=originHtml()+`<div class="sec"><div class="st">Coordinates</div><h3>${o.type=='shape'?o.shape[0].toUpperCase()+o.shape.slice(1):o.type=='line'?'Line':'Drawing'}</h3>`+['X','Y'].map(a=>`<div class="cc"><span>${a}</span><input type="number" data-k="${a}"><button class="cp" title="Copy ${a}" onclick="copyXY('${a}')">⧉</button></div>`).join('')+`<div class="st" style="margin-top:12px">Snap to position</div><div class="sg">${['tl','tc','tr','ml','mc','mr','bl','bc','br'].map(p=>`<button class="ob" onclick="snapTo('${p}')">${{t:'Top',m:'Mid',b:'Bot'}[p[0]]} ${{l:'left',c:'mid',r:'right'}[p[1]]}</button>`).join('')}</div></div><div class="sec">`;
  for(const[l,k,t]of fields(o)){if(!k){h+=(h.endsWith('"sec">')?'':'</div><div class="sec">')+`<h4>${l}</h4>`;continue}
   const a=`data-k="${k}"`;
@@ -275,12 +442,120 @@ function buildProps(){const o=cur();
  props.innerHTML=h;fillProps()}
 function fillProps(){const o=cur();if(!o)return;const c=oc(o);props.querySelectorAll('[data-k]').forEach(i=>{if(i===document.activeElement)return;const k=i.dataset.k;let v=k=='X'?c[0]:k=='Y'?c[1]:k=='radius'?Math.min(o.w,o.h)/2:k=='rot'?(o.rot||0):o[k];
  if(i.type=='checkbox')i.checked=!!v;else i.value=typeof v=='number'&&i.type=='number'?Math.round(v*100)/100:v??''})}
+// Enable object-specific actions only when their required selection is available.
+function actionRequirementMet(req,a,primary){
+ const units=selectionUnits(a),hasLocked=units.some(u=>u.locked);
+ switch(req){
+  case 'selection': return a.length>=1;
+  case 'primary': return !!primary;
+  case 'primary-shape': return primary?.type==='shape';
+  case 'primary-image-fill': return primary?.type==='shape'&&!!primary.img;
+  case 'multi-units': return units.length>=2;
+  case 'arrange': return units.length>=1&&!hasLocked;
+  case 'three-units': return units.length>=3&&!hasLocked;
+  case 'group': return a.some(o=>!!o.groupId);
+  case 'all-shapes': return a.length>0&&a.every(o=>o.type==='shape');
+  case 'shape-no-image': return a.some(o=>o.type==='shape'&&!o.img);
+  case 'gradient': return a.some(o=>!!o.gradient);
+  case 'effects': return a.some(o=>!!(o.gradient||o.shadow||Number(o.blur)>0));
+  case 'text': return a.some(o=>o.type==='shape');
+  default: return true;
+ }
+}
+function updateActionAvailability(){
+ const a=selectedObjs(),primary=cur();
+ const units=selectionUnits(a),reasons={selection:'Select an object first',primary:'Select an object first','primary-shape':'Select a shape first','primary-image-fill':'Select a shape that has an image fill','multi-units':'Select at least two separate objects or groups',arrange:'Select an unlocked object or group','three-units':'Select at least three separate objects or groups',group:'Select a grouped object','all-shapes':'Select only shapes to apply fill','shape-no-image':'Select a shape without image fill',gradient:'Select an object with a gradient',effects:'Select an object with an effect',text:'Select a shape to edit its text'};
+ document.querySelectorAll('[data-requires]').forEach(el=>{
+  const req=el.dataset.requires,enabled=actionRequirementMet(req,a,primary);
+  el.disabled=!enabled;el.setAttribute('aria-disabled',String(!enabled));
+  if(!el.dataset.baseTitle)el.dataset.baseTitle=el.getAttribute('title')||'';
+  const base=el.dataset.baseTitle;el.title=enabled?(req==='arrange'?(units.length===1?'Align selection to artboard':'Align selected objects/groups'):base):(base?base+' · ':'')+(reasons[req]||'Select the required object(s)');
+ });
+}
+const _buildPropsOriginal=buildProps;
+buildProps=function(){_buildPropsOriginal();updateActionAvailability()};
+
 props.addEventListener('input',e=>{const i=e.target,k=i.dataset.k,o=cur();if(!k||!o)return;let v=i.type=='checkbox'?i.checked:i.type=='number'||i.type=='range'?parseFloat(i.value):i.value;if(Number.isNaN(v))return;
  if(k=='X'||k=='Y'){const c=oc(o),[sx,sy]=sgn();k=='X'?shift(o,(v-c[0])*sx,0):shift(o,0,(v-c[1])*sy)}
  else if(k=='radius'&&o.type=='shape'&&o.shape=='ellipse'){v=Math.max(2,v);o.w=o.h=v*2}
  else if((k=='w'||k=='h')&&o.type=='shape'){v=Math.max(4,v);if(o.lock){k=='w'?o.h*=v/o.w:o.w*=v/o.h}o[k]=v}
  else o[k]=v;render();fillProps()});
 props.addEventListener('change',e=>{if(e.target.dataset.k){commit();if(e.target.type=='checkbox'||e.target.tagName=='SELECT')buildProps()}});
+
+// Developer workspace: layers, groups, alignment, effects, text, components, code, boards, guides and shortcuts.
+const DEFAULT_SHORTCUTS={undo:'Ctrl+Z',redo:'Ctrl+Shift+Z',duplicate:'Ctrl+D',group:'Ctrl+G',ungroup:'Ctrl+Shift+G',selectAll:'Ctrl+A',save:'Ctrl+S',exportSVG:'Ctrl+Shift+E'};
+function ensureState(){
+ S.guides=Array.isArray(S.guides)?S.guides:[];S.components=Array.isArray(S.components)?S.components:[];S.boards=Array.isArray(S.boards)?S.boards:[];
+ S.smartSnap=S.smartSnap===undefined?1:S.smartSnap;S.showRulers=S.showRulers||0;S.nextGroupId=S.nextGroupId||1;S.shortcuts={...DEFAULT_SHORTCUTS,...(S.shortcuts||{})};
+ S.objs=Array.isArray(S.objs)?S.objs:[];S.objs.forEach(o=>{if(o.visible===undefined)o.visible=true;if(o.locked===undefined)o.locked=false});
+ if(!S.boards.length){S.activeBoard='board-1';S.boards=[boardFromRoot('board-1','Artboard 1')]}
+ if(!S.boards.some(b=>b.id===S.activeBoard))S.activeBoard=S.boards[0].id;
+}
+function boardFromRoot(id,name){return{id,name,W:S.W,H:S.H,bg:S.bg,grid:S.grid,snap:S.snap,gs:S.gs,origin:S.origin,objs:clone(S.objs||[]),guides:clone(S.guides||[]),smartSnap:S.smartSnap,showRulers:S.showRulers}}
+function saveActiveBoard(){if(!Array.isArray(S.boards))S.boards=[];const i=S.boards.findIndex(b=>b.id===S.activeBoard),b=boardFromRoot(S.activeBoard,(i>=0?S.boards[i].name:'Artboard'));if(i>=0)S.boards[i]=b;else S.boards.push(b)}
+function applyBoard(b){for(const k of ['W','H','bg','grid','snap','gs','origin','objs','guides','smartSnap','showRulers'])if(b[k]!==undefined)S[k]=clone(b[k]);S.objs.forEach(o=>{if(o.visible===undefined)o.visible=true;if(o.locked===undefined)o.locked=false});uid=Math.max(uid,...S.objs.map(o=>o.id+1),1)}
+function syncBoardUI(){const el=$('#boardSelect');if(!el)return;el.innerHTML=S.boards.map(b=>`<option value="${esc(b.id)}" ${b.id===S.activeBoard?'selected':''}>${esc(b.name)}</option>`).join('');const b=S.boards.find(x=>x.id===S.activeBoard);if($('#boardName'))$('#boardName').value=b?.name||'Artboard';if($('#showRulers'))$('#showRulers').checked=!!S.showRulers;if($('#smartSnap'))$('#smartSnap').checked=!!S.smartSnap;syncCanvas()}
+function switchBoard(id){if(id===S.activeBoard)return;saveActiveBoard();const b=S.boards.find(x=>x.id===id);if(!b)return;S.activeBoard=id;applyBoard(b);sels.clear();sel=null;commit();syncBoardUI();fit();buildProps();toast('Switched to '+b.name)}
+function addBoard(){saveActiveBoard();const id=uniqueToken('board');const b={id,name:'Artboard '+(S.boards.length+1),W:854,H:480,bg:'#000000',grid:1,snap:0,gs:40,origin:'tl',objs:[],guides:[],smartSnap:1,showRulers:0};S.boards.push(b);S.activeBoard=id;applyBoard(b);sels.clear();sel=null;commit();syncBoardUI();fit();buildProps();toast('Artboard added')}
+function duplicateBoard(){saveActiveBoard();const src=S.boards.find(b=>b.id===S.activeBoard);if(!src)return;const id=uniqueToken('board'),b=clone(src);b.id=id;b.name=src.name+' copy';b.objs=b.objs.map(o=>({...o,id:uid++}));S.boards.push(b);S.activeBoard=id;applyBoard(b);sels.clear();sel=null;commit();syncBoardUI();fit();buildProps();toast('Artboard duplicated')}
+function deleteBoard(){if(S.boards.length<=1)return toast('Keep at least one artboard');const i=S.boards.findIndex(b=>b.id===S.activeBoard);S.boards.splice(i,1);const b=S.boards[Math.max(0,i-1)];S.activeBoard=b.id;applyBoard(b);sels.clear();sel=null;commit();syncBoardUI();fit();buildProps();toast('Artboard deleted')}
+function renameBoard(name){const b=S.boards.find(x=>x.id===S.activeBoard);if(!b)return;b.name=String(name||'Artboard').trim().slice(0,48)||'Artboard';commit();syncBoardUI()}
+function applyPreset(w,h,name){S.W=w;S.H=h;const b=S.boards.find(x=>x.id===S.activeBoard);if(b&&name)b.name=name+' · '+w+'×'+h;commit();syncBoardUI();fit();toast(name+' canvas preset applied')}
+function setSideMode(mode){sideMode=mode;buildProps();if(mob())openSheet()}
+function layerTitle(o){return o.name|| (o.type==='shape'?o.shape[0].toUpperCase()+o.shape.slice(1):o.type==='line'?'Line':'Drawing')+' '+o.id}
+function buildLayersPanel(){
+ const rows=[...S.objs].reverse().map(o=>`<div class="layer-row ${sels.has(o.id)?'active':''}" data-layer="${o.id}"><span class="layer-type">${o.type==='shape'?'▧':o.type==='line'?'／':'✎'}</span><button title="${o.visible===false?'Show':'Hide'} layer" onclick="toggleLayerVisible(${o.id})">${o.visible===false?'◌':'◉'}</button><input aria-label="Layer name" value="${esc(layerTitle(o))}" onchange="renameLayer(${o.id},this.value)" onclick="event.stopPropagation()"><button title="${o.locked?'Unlock':'Lock'} layer" onclick="toggleLayerLock(${o.id})">${o.locked?'🔒':'🔓'}</button><button title="Select layer" onclick="selectLayer(${o.id})">●</button></div>`).join('');
+ props.innerHTML=originHtml()+`<div class="sec"><div class="st">Layers</div><div class="panel-note">Top layers appear first. Rename, hide, lock or select an object. Grouped objects are selected together.</div><div class="panel-row"><button class="btn" data-requires="multi-units" onclick="groupSelected()">Group</button><button class="btn" data-requires="group" onclick="ungroupSelected()">Ungroup</button></div><div class="panel-row"><button class="btn" data-requires="selection" onclick="order(1)">Bring front</button><button class="btn" data-requires="selection" onclick="order(0)">Send back</button></div><div class="layer-list">${rows||'<div class="hint">No objects yet. Add one from Insert.</div>'}</div></div>`;
+ props.querySelectorAll('.layer-row').forEach(row=>row.addEventListener('click',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;selectLayer(+row.dataset.layer)}));
+}
+function selectLayer(id){select(id);if(mob())openSheet()}
+function renameLayer(id,name){const o=get(id);if(!o)return;o.name=String(name||'').trim().slice(0,60);commit();render()}
+function toggleLayerVisible(id){const o=get(id);if(!o)return;o.visible=o.visible===false?true:false;commit();render();buildLayersPanel()}
+function toggleLayerLock(id){const o=get(id);if(!o)return;o.locked=!o.locked;commit();buildLayersPanel();updateActionAvailability();toast(o.locked?'Layer locked':'Layer unlocked')}
+function groupSelected(){const units=selectionUnits(),targets=units.flatMap(u=>u.objects);if(units.length<2)return toast('Select at least two separate objects or groups to group');const id='group-'+(S.nextGroupId++);targets.forEach((o,i)=>{o.groupId=id;if(!o.name)o.name='Group item '+(i+1)});commit();selectMany(targets.map(o=>o.id),targets.at(-1).id);toast('Grouped '+targets.length+' objects')}
+function ungroupSelected(){const targets=selectedObjs();if(!targets.length)return toast('Select a grouped object first');const groups=new Set(targets.map(o=>o.groupId).filter(Boolean));if(!groups.size)return toast('Selection is not grouped');S.objs.forEach(o=>{if(groups.has(o.groupId))delete o.groupId});commit();render();buildProps();toast('Ungrouped objects')}
+function selectAll(){selectMany(S.objs.filter(o=>o.visible!==false).map(o=>o.id),S.objs.filter(o=>o.visible!==false).at(-1)?.id||null)}
+function moveObject(o,dx,dy){shift(o,dx,dy)}
+function alignSelected(mode){const units=selectionUnits();if(!units.length)return toast('Select an object first');if(units.some(u=>u.locked))return toast('Unlock selected layers before arranging');const target=units.length===1?{x:0,y:0,w:S.W,h:S.H}:unionBounds(units.map(u=>u.bounds));for(const unit of units){const b=unit.bounds;let dx=0,dy=0;if(mode==='left')dx=target.x-b.x;else if(mode==='hcenter')dx=target.x+target.w/2-(b.x+b.w/2);else if(mode==='right')dx=target.x+target.w-(b.x+b.w);else if(mode==='top')dy=target.y-b.y;else if(mode==='vcenter')dy=target.y+target.h/2-(b.y+b.h/2);else if(mode==='bottom')dy=target.y+target.h-(b.y+b.h);moveUnit(unit,dx,dy)}commit();render();buildProps();toast(units.length===1?'Aligned to artboard':'Objects aligned')}
+function distributeSelected(axis){const units=selectionUnits();if(units.length<3)return toast('Select at least three separate objects or groups');if(units.some(u=>u.locked))return toast('Unlock selected layers before arranging');const horizontal=axis==='x',sorted=[...units].sort((a,b)=>(horizontal?a.bounds.x-b.bounds.x:a.bounds.y-b.bounds.y)|| (horizontal?a.bounds.y-b.bounds.y:a.bounds.x-b.bounds.x)),start=horizontal?sorted[0].bounds.x:sorted[0].bounds.y,last=sorted.at(-1).bounds,end=horizontal?last.x+last.w:last.y+last.h,total=sorted.reduce((n,u)=>n+(horizontal?u.bounds.w:u.bounds.h),0),gap=(end-start-total)/(sorted.length-1);let cursor=start;for(const unit of sorted){const b=unit.bounds,pos=horizontal?b.x:b.y,delta=cursor-pos;moveUnit(unit,horizontal?delta:0,horizontal?0:delta);cursor+=(horizontal?b.w:b.h)+gap}commit();render();buildProps();toast('Objects distributed')}
+function smartSnapDelta(items,dx,dy){if(!S.smartSnap||!items?.length)return{dx,dy};const ids=new Set(items.map(i=>i.id)),moving=unionBounds(items.map(i=>arrangeObjectBounds(i.s))),others=S.objs.filter(o=>!ids.has(o.id)&&o.visible!==false),tol=7/scale;let sx=0,sy=0,bestX=tol,bestY=tol;const mx=[moving.x,moving.x+moving.w/2,moving.x+moving.w],my=[moving.y,moving.y+moving.h/2,moving.y+moving.h];for(const o of others){const b=arrangeObjectBounds(o),tx=[b.x,b.x+b.w/2,b.x+b.w],ty=[b.y,b.y+b.h/2,b.y+b.h];for(const a of mx)for(const t of tx){const d=t-(a+dx);if(Math.abs(d)<bestX){bestX=Math.abs(d);sx=d}}for(const a of my)for(const t of ty){const d=t-(a+dy);if(Math.abs(d)<bestY){bestY=Math.abs(d);sy=d}}}for(const g of S.guides||[]){if(g.axis==='v')for(const a of mx){const d=g.pos-(a+dx);if(Math.abs(d)<bestX){bestX=Math.abs(d);sx=d}}else for(const a of my){const d=g.pos-(a+dy);if(Math.abs(d)<bestY){bestY=Math.abs(d);sy=d}}}return{dx:dx+sx,dy:dy+sy}}
+function toggleRulers(v){S.showRulers=!!v;commit();render()}
+function toggleSmartSnap(v){S.smartSnap=!!v;commit();toast(v?'Smart snapping on':'Smart snapping off')}
+function addGuide(axis){const field=$('#guide'+(axis==='v'?'X':'Y')),raw=field.value.trim();if(raw==='')return toast('Enter a guide position first');const v=Number(raw);if(!Number.isFinite(v))return toast('Enter a valid guide position');S.guides.push({axis,pos:Math.max(0,Math.min(axis==='v'?S.W:S.H,v))});commit();render();toast('Guide added')}
+function clearGuides(){S.guides=[];commit();render();toast('Guides cleared')}
+function applyGradient(){const targets=selectedObjs().filter(o=>o.type==='shape'&&!o.img);if(!targets.length)return toast('Select one or more shapes without image fill');const g={type:$('#fxGradientType').value,from:$('#fxFrom').value,to:$('#fxTo').value,angle:Number($('#fxAngle').value)||0};targets.forEach(o=>o.gradient=clone(g));commit();render();toast('Gradient applied')}
+function removeGradient(){const a=selectedObjs();a.forEach(o=>delete o.gradient);commit();render();toast('Gradient removed')}
+function applyShadow(){const targets=selectedObjs();if(!targets.length)return toast('Select an object first');const sh={color:$('#fxShadowColor').value,x:Number($('#fxShadowX').value)||0,y:Number($('#fxShadowY').value)||0,blur:Math.max(0,Number($('#fxShadowBlur').value)||0),opacity:.55};targets.forEach(o=>o.shadow=clone(sh));commit();render();toast('Shadow applied')}
+function applyBlur(){const targets=selectedObjs();if(!targets.length)return toast('Select an object first');const v=Math.max(0,Math.min(40,Number($('#fxBlur').value)||0));targets.forEach(o=>o.blur=v);commit();render();toast('Blur applied')}
+function removeEffects(){selectedObjs().forEach(o=>{delete o.shadow;delete o.blur;delete o.gradient});commit();render();toast('Effects cleared')}
+function applyTextSettings(){const targets=selectedObjs().filter(o=>o.type==='shape');if(!targets.length)return toast('Select a text shape first');const text=$('#txtContent').value,font=$('#txtFont').value,size=Math.max(6,Number($('#txtSize').value)||24);targets.forEach(o=>{if(text.trim())o.text=text;o.fontFamily=font;o.fs=size;o.tc=$('#txtColor').value;o.textAlign=$('#txtAlign').value;o.bold=$('#txtBold').checked?1:0;o.italic=$('#txtItalic').checked?1:0;o.letterSpacing=Number($('#txtSpacing').value)||0;o.lineHeight=Math.max(.5,Math.min(3,Number($('#txtLineHeight').value)||1.2))});commit();render();buildProps();toast('Text settings applied')}
+function saveComponent(){const a=selectedObjs();if(!a.length)return toast('Select objects to save as a component');const b=boundsOfObjects(a),name=($('#componentName')?.value||'Component '+(S.components.length+1)).trim().slice(0,48);const objects=a.map(o=>{const c=clone(o);shift(c,-b.x,-b.y);delete c.id;return c});const id=uniqueToken('component');S.components.push({id,name,w:b.w,h:b.h,objects});commit();toast('Component saved');if(sideMode==='Components')buildComponentsPanel()}
+function insertComponent(id){const c=S.components.find(x=>x.id===id);if(!c)return;const dx=(S.W-c.w)/2,dy=(S.H-c.h)/2,group='group-'+(S.nextGroupId++),map=new Map();const copies=c.objects.map(o=>{const q=clone(o);q.id=uid++;if(q.visible===undefined)q.visible=true;if(q.locked===undefined)q.locked=false;if(q.groupId){if(!map.has(q.groupId))map.set(q.groupId,'group-'+(S.nextGroupId++));q.groupId=map.get(q.groupId)}else q.groupId=group;shift(q,dx,dy);return q});S.objs.push(...copies);commit();selectMany(copies.map(o=>o.id),copies.at(-1)?.id);render();toast('Component inserted')}
+function deleteComponent(id){S.components=S.components.filter(c=>c.id!==id);commit();buildComponentsPanel()}
+function buildComponentsPanel(){props.innerHTML=originHtml()+`<div class="sec"><div class="st">Reusable components</div><div class="panel-note">Save selected objects as a reusable component, then insert it on any artboard.</div><div class="panel-row"><input class="panel-input" id="componentNameSide" placeholder="Component name"><button class="btn" data-requires="selection" onclick="document.getElementById('componentName').value=document.getElementById('componentNameSide').value;saveComponent()">Save selected</button></div><div class="layer-list">${S.components.map(c=>`<div class="cc"><span>▦</span><b style="flex:1;font-size:11px">${esc(c.name)}</b><button class="cp" onclick="insertComponent('${esc(c.id)}')" title="Insert">＋</button><button class="cp" onclick="deleteComponent('${esc(c.id)}')" title="Delete">×</button></div>`).join('')||'<div class="hint">No saved components yet.</div>'}</div></div>`}
+function svgDocument(objects=S.objs,includeBg=true){const defs='<defs><pattern id="gp" patternUnits="userSpaceOnUse" width="'+S.gs+'" height="'+S.gs+'"><path d="M'+S.gs+' 0H0V'+S.gs+'" fill="none" stroke="#ffffff1c"/></pattern></defs>';return `<svg xmlns="http://www.w3.org/2000/svg" width="${S.W}" height="${S.H}" viewBox="0 0 ${S.W} ${S.H}">${defs}${includeBg?`<rect width="${S.W}" height="${S.H}" fill="${S.bg}"/>`:''}${objects.map(svgOf).join('')}</svg>`}
+function exportSVG(){const blob=new Blob([svgDocument()],{type:'image/svg+xml;charset=utf-8'});downloadBlob('position-helper.svg',blob);toast('SVG exported')}
+function cssForSelection(){const a=selectedObjs();if(!a.length)return '/* Select one or more objects to inspect CSS. */';return a.map(o=>{const b=bb(o),fill=o.gradient?`linear-gradient(${o.gradient.angle||0}deg, ${o.gradient.from}, ${o.gradient.to})`:o.fill||'transparent',text=o.text?`  color: ${o.tc||'#fff'};\n  font-family: ${o.fontFamily||'Segoe UI, sans-serif'};\n  font-size: ${o.fs||18}px;\n  font-weight: ${o.bold?700:400};\n  text-align: ${o.textAlign==='start'?'left':o.textAlign==='end'?'right':'center'};\n`:'';return `.object-${o.id} {\n  position: absolute;\n  left: ${Math.round(b.x)}px;\n  top: ${Math.round(b.y)}px;\n  width: ${Math.round(b.w)}px;\n  height: ${Math.round(b.h)}px;\n  opacity: ${o.op??1};\n  ${o.type==='shape'?`background: ${fill};\n  background-color: ${o.fill||'transparent'};\n  opacity: ${o.fo??1};\n  ${o.shape==='round'||o.rx?`border-radius: ${o.rx||16}px;\n`:''}border: ${o.sw||0}px ${o.dash==='dash'?'dashed':o.dash==='dot'?'dotted':'solid'} ${o.stroke||'transparent'};\n`:''}${text}${o.shadow?`  box-shadow: ${o.shadow.x||0}px ${o.shadow.y||0}px ${o.shadow.blur||0}px ${o.shadow.color||'#000'};\n`:''}${o.blur?`  filter: blur(${o.blur}px);\n`:''}  transform: rotate(${Number(o.rot)||0}deg);\n}`}).join('\n\n')+'\n\n/* Complex polygons, paths, text-on-shape and image clipping are most accurate in SVG export. */'}
+function refreshCodePanel(){const out=$('#codeOut');if(!out)return;const mode=$('#codeMode')?.value||'svg';const a=selectedObjs();out.value=mode==='css'?cssForSelection():svgDocument(a.length?a:S.objs,true);const meta=$('#codeMeta');if(meta){if(!a.length)meta.textContent=`Artboard ${S.W} × ${S.H}px · ${S.objs.length} objects`;else{const b=boundsOfObjects(a),o=cur();meta.textContent=`${a.length} selected · X ${Math.round(b.x)} · Y ${Math.round(b.y)} · W ${Math.round(b.w)} · H ${Math.round(b.h)} · Fill ${o?.gradient?'Gradient':o?.fill||'—'} · Stroke ${o?.stroke||'—'} · Rotation ${Number(o?.rot)||0}° · Opacity ${o?.op??1}`}}}
+function buildCodePanel(){props.innerHTML=originHtml()+`<div class="sec"><div class="st">Code inspector</div><div class="panel-note">Inspect selected objects. When nothing is selected, the full artboard SVG is shown.</div><div id="codeMeta" class="hintbox" style="margin:8px 0"></div><div class="panel-row"><select id="codeMode" class="panel-select" onchange="refreshCodePanel()"><option value="svg">SVG markup</option><option value="css">CSS properties</option></select><button class="btn" onclick="refreshCodePanel()">Refresh</button></div><textarea id="codeOut" class="codebox" readonly spellcheck="false"></textarea><div class="panel-row"><button class="btn" onclick="copyCode()">Copy code</button><button class="btn" onclick="exportSVG()">Export SVG file</button><button class="btn" data-requires="selection" onclick="exportCSS()">Export CSS</button><button class="btn" data-requires="selection" onclick="copyCSS()">Copy CSS</button></div></div>`;refreshCodePanel()}
+function copyCode(){refreshCodePanel();copyText($('#codeOut').value,'Code copied','Select and copy the code manually')}
+function copyCSS(){const css=cssForSelection();if(css.startsWith('/* Select'))return toast('Select an object first');copyText(css,'CSS copied','Open Code → CSS properties to copy manually')}
+function exportCSS(){const css=cssForSelection();if(css.startsWith('/* Select'))return toast('Select one or more objects first');downloadBlob('position-helper.css',new Blob([css],{type:'text/css;charset=utf-8'}));toast('CSS exported')}
+function exportProject(){saveActiveBoard();const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});downloadBlob('position-helper-project.json',blob);toast('Project saved')}
+function validateProject(data){
+ const dim=v=>Number.isFinite(Number(v))&&Number(v)>=50&&Number(v)<=4000;
+ const validObj=(o,needId=true)=>{if(!o||typeof o!=='object'||Array.isArray(o))return false;if(needId&&(!Number.isInteger(Number(o.id))||Number(o.id)<0))return false;if(o.type==='shape')return NAMES.includes(o.shape)&&['x','y','w','h'].every(k=>Number.isFinite(Number(o[k])))&&Number(o.w)>=4&&Number(o.h)>=4;if(o.type==='line')return['x1','y1','x2','y2'].every(k=>Number.isFinite(Number(o[k])));if(o.type==='path')return Array.isArray(o.pts)&&o.pts.length>0&&o.pts.every(p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1])));return false};
+ const validList=(list,needIds=true)=>{if(!Array.isArray(list)||list.length>=5000)return false;const ids=new Set();for(const o of list){if(!validObj(o,needIds))return false;if(needIds){const id=Number(o.id);if(ids.has(id))return false;ids.add(id)}}return true};
+ if(!data||typeof data!=='object'||Array.isArray(data)||!dim(data.W)||!dim(data.H)||!validList(data.objs,true))return false;
+ if(data.guides!==undefined&&(!Array.isArray(data.guides)||!data.guides.every(g=>g&&['v','h'].includes(g.axis)&&Number.isFinite(Number(g.pos)))))return false;
+ if(data.boards!==undefined&&(!Array.isArray(data.boards)||data.boards.length>100||!data.boards.every(b=>b&&typeof b.id==='string'&&dim(b.W)&&dim(b.H)&&validList(b.objs,true))))return false;
+ if(data.components!==undefined&&(!Array.isArray(data.components)||data.components.length>1000||!data.components.every(c=>c&&typeof c.id==='string'&&Array.isArray(c.objects)&&validList(c.objects,false)&&Number.isFinite(Number(c.w))&&Number.isFinite(Number(c.h))&&Number(c.w)>=0&&Number(c.h)>=0)))return false;
+ return true;
+}
+$('#projectFile').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!validateProject(data))throw new Error('Invalid project file');S=data;ensureState();sels.clear();sel=null;uid=Math.max(1,...S.objs.map(o=>o.id+1));saveActiveBoard();commit();syncBoardUI();syncCanvas();fit();buildProps();toast('Project imported')}catch(err){toast('Could not import: '+err.message)}};r.readAsText(f);e.target.value=''};
+function shortcutMatches(e,combo){if(!combo)return false;const p=combo.toLowerCase().split('+').map(x=>x.trim()),key=p.at(-1);return (p.includes('ctrl')===(e.ctrlKey||e.metaKey))&&(p.includes('shift')===e.shiftKey)&&(p.includes('alt')===e.altKey)&&String(e.key).toLowerCase()===key.toLowerCase()}
+function buildShortcutsPanel(){props.innerHTML=originHtml()+`<div class="sec"><div class="st">Keyboard shortcuts</div><div class="panel-note">Click a field and press the new shortcut. These shortcuts are intended for a physical keyboard on desktop.</div>${Object.entries({undo:'Undo',redo:'Redo',duplicate:'Duplicate',group:'Group',ungroup:'Ungroup',selectAll:'Select all',save:'Save project JSON',exportSVG:'Export SVG'}).map(([k,label])=>`<div class="shortcut-row"><span>${label}</span><input readonly data-shortcut-key="${k}" value="${esc(S.shortcuts[k]||DEFAULT_SHORTCUTS[k])}" title="Click and press a key combination"></div>`).join('')}<button class="btn" onclick="resetShortcuts()">Reset defaults</button></div>`;props.querySelectorAll('[data-shortcut-key]').forEach(input=>input.addEventListener('keydown',e=>{e.preventDefault();e.stopPropagation();if(['Control','Shift','Alt','Meta'].includes(e.key))return;const parts=[];if(e.ctrlKey||e.metaKey)parts.push('Ctrl');if(e.shiftKey)parts.push('Shift');if(e.altKey)parts.push('Alt');parts.push(e.key.length===1?e.key.toUpperCase():e.key);S.shortcuts[input.dataset.shortcutKey]=parts.join('+');commit();buildShortcutsPanel();toast('Shortcut updated')}))}
+function resetShortcuts(){S.shortcuts={...DEFAULT_SHORTCUTS};commit();buildShortcutsPanel();toast('Shortcuts reset')}
 function updateMadeColor(source='picker'){
  let hex;
  if(source=='hex'){
@@ -299,16 +574,20 @@ $('#cmColor').addEventListener('input',()=>updateMadeColor('picker'));
 $('#cmHex').addEventListener('input',()=>updateMadeColor('hex'));
 $('#cmHex').addEventListener('change',()=>{if(!updateMadeColor('hex')){updateMadeColor('picker');toast('Use a valid HEX value, such as #4f7fff')}});
 ['cmR','cmG','cmB'].forEach(id=>$('#'+id).addEventListener('input',()=>updateMadeColor('rgb')));
-function copyMadeColor(){const v=$('#cmColor').value;navigator.clipboard?.writeText(v).then(()=>toast('Copied '+v),()=>toast(v))}
-function applyMadeColor(kind){const o=cur();if(!o)return toast('Select an object first');const color=$('#cmColor').value;
- if(kind=='fill'){if(o.type!='shape')return toast('Fill can only be applied to a shape');o.fill=color;o.fo=1;o.img=''}
- else{o.stroke=color;if(o.type=='shape'&&o.sw<=0)o.sw=2}
+function copyText(text,successMessage='Copied',fallbackMessage='Clipboard is unavailable; copy the text manually'){const value=String(text);if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>toast(successMessage),()=>fallbackCopyText(value,successMessage,fallbackMessage));return}fallbackCopyText(value,successMessage,fallbackMessage)}
+function fallbackCopyText(value,successMessage,fallbackMessage){let ok=false;const ta=document.createElement('textarea');ta.value=value;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?successMessage:fallbackMessage)}
+function copyMadeColor(){const v=$('#cmColor').value;copyText(v,'Copied '+v,'Color: '+v)}
+function setColorPreset(hex){$('#cmColor').value=hex;updateMadeColor('picker');toast('Color set to '+hex)}
+async function pickScreenColor(){if(!window.EyeDropper)return toast('Eyedropper is supported in compatible desktop browsers on a secure context');try{const result=await new EyeDropper().open();$('#cmColor').value=result.sRGBHex;updateMadeColor('picker');toast('Sampled '+result.sRGBHex)}catch(e){if(e?.name!=='AbortError')toast('Could not sample a screen color')}}
+function applyMadeColor(kind){const targets=selectedObjs();if(!targets.length)return toast('Select an object first');const color=$('#cmColor').value;
+ if(kind=='fill'){if(targets.some(o=>o.type!='shape'))return toast('Fill can only be applied to shapes');for(const o of targets){o.fill=color;o.fo=1;o.img='';delete o.gradient}}
+ else for(const o of targets){o.stroke=color;if(o.type=='shape'&&o.sw<=0)o.sw=2}
  commit();render();fillProps();toast(kind=='fill'?'Fill color applied':'Outline color applied')}
-function setP(k,v){const o=cur();if(!o||o.type!='shape')return toast('Select a shape first');o[k]=v;commit();buildProps()}
+function setP(k,v){const o=cur();if(!o||o.type!='shape')return toast('Select a shape first');o[k]=v;if(k==='img'&&v)delete o.gradient;commit();render();buildProps();toast(k==='img'?(v?'Image fill applied':'Image fill removed'):'Updated')}
 // insert
-function add(o){o.id=uid++;S.objs.push(o);commit();setTool('select');select(o.id);return o}
+function add(o){o.id=uid++;if(o.visible===undefined)o.visible=true;if(o.locked===undefined)o.locked=false;S.objs.push(o);commit();setTool('select');select(o.id);return o}
 function addShape(shape){const sq=!['rect','round','arrow','para','trap','bubble'].includes(shape),w=sq?110:150,h=sq?110:90;
- add({type:'shape',shape,x:S.W/2-w/2,y:S.H/2-h/2,w,h,rot:0,fill:'#4f7fff',fo:.45,stroke:'#ffffff',sw:2,dash:'solid',op:1,text:'',fs:18,tc:'#ffffff',bold:1,lock:0})}
+ add({type:'shape',shape,x:S.W/2-w/2,y:S.H/2-h/2,w,h,rot:0,fill:'#4f7fff',fo:.45,stroke:'#ffffff',sw:2,dash:'solid',op:1,text:'',fs:18,tc:'#ffffff',bold:1,lock:0,visible:true,locked:false})}
 function addLine(arrow){add({type:'line',x1:S.W/2-90,y1:S.H/2,x2:S.W/2+90,y2:S.H/2,stroke:'#ffffff',sw:3,dash:'solid',cap:'round',a1:0,a2:arrow,ah:4,op:1})}
 function addText(){addShape('rect');Object.assign(cur(),{fo:0,sw:0,text:'Text',fs:28,h:50});commit();render();buildProps()}
 const ico=n=>`<svg viewBox="-.1 -.1 1.2 1.2"><g fill="none" stroke="currentColor" stroke-width=".09">${unit({shape:n,w:1,h:1,rx:n=='round'?.25:0,sides:7})}</g></svg>`;
@@ -333,41 +612,44 @@ function setDraw(t){const prev=dt.tool,ch=prev!=t;dt.tool=t;if(ch&&TOOLS[t][0]){
  if(t=='highlighter'&&ch)$('#dColor').value='#ffe14d';else if(prev=='highlighter'&&ch&&t!='eraser')$('#dColor').value='#ffffff';setTool('draw')}
 function setTool(t){tool=t;document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',t=='draw'&&b.dataset.t==dt.tool));$('#tSel').classList.toggle('on',t=='select');if(t=='draw')select(null);$('#eLbl').style.display=t=='draw'&&dt.tool=='eraser'?'':'none';render()}
 // actions
-function dup(){const o=cur();if(!o)return toast('Select an object first');const c=structuredClone(o);shift(c,16,16);add(c);toast('Duplicated')}
-function del(){if(!cur())return;S.objs=S.objs.filter(o=>o.id!==sel);sel=null;commit();select(null)}
-function order(f){const o=cur();if(!o)return;S.objs=S.objs.filter(x=>x!==o);f?S.objs.push(o):S.objs.unshift(o);commit();render()}
-function copyXY(a){const o=cur();if(!o)return toast('Select an object first');const c=oc(o),t=a?a+': '+Math.round(c[a=='X'?0:1]):Math.round(c[0])+', '+Math.round(c[1]);navigator.clipboard?.writeText(t.replace(/^[XY]: /,'')).then(()=>toast('Copied '+t),()=>toast(t))}
+function dup(){const targets=selectedObjs();if(!targets.length)return toast('Select an object first');const groupMap=new Map(),copies=targets.map(o=>{const c=structuredClone(o);c.id=uid++;if(c.groupId){if(!groupMap.has(c.groupId))groupMap.set(c.groupId,'group-'+(S.nextGroupId++));c.groupId=groupMap.get(c.groupId)}shift(c,16,16);return c});S.objs.push(...copies);commit();selectMany(copies.map(o=>o.id),copies.at(-1).id);toast(copies.length>1?'Duplicated selection':'Duplicated')}
+function del(){const ids=new Set(sels);if(!ids.size&&sel!=null)ids.add(sel);if(!ids.size)return;S.objs=S.objs.filter(o=>!ids.has(o.id));commit();select(null)}
+function order(f){const ids=new Set(sels);if(!ids.size&&sel!=null)ids.add(sel);if(!ids.size)return;const chosen=S.objs.filter(o=>ids.has(o.id)),other=S.objs.filter(o=>!ids.has(o.id));S.objs=f?[...other,...chosen]:[...chosen,...other];commit();render()}
+function copyXY(a){const o=cur();if(!o)return toast('Select an object first');const c=oc(o),t=a?a+': '+Math.round(c[a=='X'?0:1]):Math.round(c[0])+', '+Math.round(c[1]);copyText(t.replace(/^[XY]: /,''),'Copied '+t,t)}
 function resetAll(){modal('This will clear every object and setting back to defaults. Are you sure?',doReset)}
-function doReset(){clearTimeout(lp);act=null;S={W:854,H:480,bg:'#000000',grid:1,snap:0,gs:40,origin:'tl',objs:[]};sel=null;uid=1;
+function doReset(){clearTimeout(lp);act=null;S={W:854,H:480,bg:'#000000',grid:1,snap:0,gs:40,origin:'tl',objs:[],guides:[],smartSnap:1,showRulers:0,components:S.components||[],boards:[],activeBoard:'board-1',nextGroupId:1,shortcuts:{...DEFAULT_SHORTCUTS}};sel=null;sels.clear();uid=1;ensureState();
  // draw tool settings back to defaults
  dt.tool='pen';$('#dColor').value='#ffffff';$('#dSize').value=3;$('#dOp').value=1;$('#dSm').checked=true;
  // UI state back to defaults (history kept so Undo can bring everything back)
  props.classList.remove('sheet');$('main').classList.remove('hid');$('#ctx').style.display='none';
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab=='Home'));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p=='Home'));
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab=='Home'));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p=='Home'));sideMode='Properties';
  commit();syncCanvas();setTool('select');fit();buildProps();toast('Everything reset - Undo brings it back')}
-function exportPNG(){const c=stage.cloneNode(true);c.querySelector('#sel').remove();c.querySelector('#om').remove();c.querySelector('#gridr').remove();c.setAttribute('width',S.W);c.setAttribute('height',S.H);
- const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=S.W;cv.height=S.H;cv.getContext('2d').drawImage(im,0,0);const a=document.createElement('a');a.download='position-helper.png';a.href=cv.toDataURL();a.click()};
- im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))}
+function exportPNG(){const transparent=$('#pngTransparent')?.checked||false,mult=Math.max(1,Math.min(3,Number($('#pngScale')?.value)||1));const c=stage.cloneNode(true);['#sel','#om','#gridr','#guides','#rulers'].forEach(q=>c.querySelector(q)?.remove());if(transparent)c.querySelector('#bgr')?.remove();c.setAttribute('width',S.W);c.setAttribute('height',S.H);c.setAttribute('viewBox',`0 0 ${S.W} ${S.H}`);
+ const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=S.W*mult;cv.height=S.H*mult;const ctx=cv.getContext('2d');ctx.scale(mult,mult);ctx.drawImage(im,0,0,S.W,S.H);cv.toBlob(blob=>blob&&downloadBlob('position-helper.png',blob),'image/png')};im.onerror=()=>toast('PNG export failed');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))}
 // history + storage
-function commit(){hist=hist.slice(0,hi+1);hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();hi=hist.length-1;try{localStorage.setItem('ph.v2',hist[hi])}catch(e){}}
-function restore(j){S=JSON.parse(j);if(!get(sel))sel=null;uid=Math.max(uid,...S.objs.map(o=>o.id+1));syncCanvas();fit();buildProps();try{localStorage.setItem('ph.v2',j)}catch(e){}}
+function commit(){if(typeof saveActiveBoard==='function')saveActiveBoard();hist=hist.slice(0,hi+1);hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();hi=hist.length-1;try{localStorage.setItem('ph.v2',hist[hi])}catch(e){}}
+function restore(j){S=JSON.parse(j);ensureState();sels=new Set([...sels].filter(id=>get(id)));if(!sels.has(sel))sel=[...sels].at(-1)??null;uid=Math.max(uid,...S.objs.map(o=>o.id+1),1);syncBoardUI();syncCanvas();fit();buildProps();try{localStorage.setItem('ph.v2',j)}catch(e){}}
 function undo(){if(hi>0)restore(hist[--hi])}function redo(){if(hi<hist.length-1)restore(hist[++hi])}
 // canvas settings
 function syncCanvas(){$('#cW').value=S.W;$('#cH').value=S.H;$('#cBg').value=S.bg;$('#cO').value=S.origin;$('#cG').checked=S.grid;$('#cS').checked=S.snap;$('#cGs').value=S.gs}
 [['cW','W',1],['cH','H',1],['cBg','bg'],['cO','origin'],['cG','grid'],['cS','snap'],['cGs','gs',1]].forEach(([id,k,n])=>{const el=$('#'+id);el.onchange=()=>{let v=el.type=='checkbox'?+el.checked:n?Math.max(k=='gs'?4:50,+el.value||S[k]):el.value;S[k]=v;commit();fit();fillProps()}});
+// Built-in manual modal. F1 opens it; Escape closes it.
+function openManual(){const el=$('#manualOverlay');el.classList.add('on');el.setAttribute('aria-hidden','false');$('#manualOverlay .manual-close')?.focus()}
+function closeManual(){const el=$('#manualOverlay');el.classList.remove('on');el.setAttribute('aria-hidden','true');document.querySelector('.manual-btn')?.focus()}
 // keyboard
-addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|SELECT|TEXTAREA/.test(a.tagName);if(typing)return;const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
- if(m&&k=='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(m&&k=='y'){e.preventDefault();redo()}else if(m&&k=='d'){e.preventDefault();dup()}
- else if(k=='r'&&cur()){e.preventDefault();const o=cur();o.rot=(Number(o.rot)||0)+(e.shiftKey?-15:15);render();fillProps();clearTimeout(lp);commit()}
- else if(k=='delete'||k=='backspace')del();else if(k=='escape'){$('#ov').classList.remove('on');$('#ctx').style.display='none';select(null);setTool('select')}
- else if(k.startsWith('arrow')&&cur()){e.preventDefault();const s=e.shiftKey?10:e.altKey?1:5,d={arrowleft:[-s,0],arrowright:[s,0],arrowup:[0,-s],arrowdown:[0,s]}[k];shift(cur(),...d);render();fillProps();clearTimeout(lp);lp=setTimeout(commit,400)}});
+addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();openManual();return}if(e.key==='Escape'&&$('#manualOverlay').classList.contains('on')){e.preventDefault();closeManual();return}const a=document.activeElement,typing=/INPUT|SELECT|TEXTAREA/.test(a.tagName);if(typing)return;const k=e.key.toLowerCase(),sc=S.shortcuts||DEFAULT_SHORTCUTS;
+ const action=Object.keys(sc).find(x=>shortcutMatches(e,sc[x]));if(action){e.preventDefault();({undo,redo,duplicate:dup,group:groupSelected,ungroup:ungroupSelected,selectAll,save:exportProject,exportSVG})[action]?.();return}
+ if(k==='r'&&cur()){e.preventDefault();const targets=selectedObjs();if(targets.some(o=>o.locked))return toast('Unlock selected layers before rotating');for(const o of targets)o.rot=(Number(o.rot)||0)+(e.shiftKey?-15:15);render();fillProps();clearTimeout(lp);commit()}
+ else if(k==='delete'||k==='backspace')del();else if(k==='escape'){$('#ov').classList.remove('on');$('#ctx').style.display='none';select(null);setTool('select')}
+ else if(k.startsWith('arrow')&&cur()){e.preventDefault();const items=selectedObjs();if(items.some(o=>o.locked))return toast('Unlock selected layers before moving');const n=e.shiftKey?10:e.altKey?1:5,d={arrowleft:[-n,0],arrowright:[n,0],arrowup:[0,-n],arrowdown:[0,n]}[k];for(const o of items)shift(o,...d);render();fillProps();clearTimeout(lp);lp=setTimeout(commit,400)}});
 // tabs
-const TABS=['Home','Insert','Image','Draw','Color Maker','Canvas'];
+const TABS=['Home','Insert','Image','Draw','Color Maker','Canvas','Layers','Arrange','Effects','Text','Components','Code','Project','Artboards','Guides','Shortcuts'];
 $('#tabs').insertAdjacentHTML('beforeend',TABS.map((t,i)=>`<button class="tab${i?'':' on'}" data-tab="${t}">${t}</button>`).join(''));
-$('#tabs').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p==t));
- if(t=='Draw'){if(tool!='draw')setTool('draw')}else if(tool=='draw')setTool('select')};
+$('#tabs').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p==t));if(t==='Layers'||t==='Code'||t==='Components'||t==='Shortcuts')setSideMode(t);else{sideMode='Properties';buildProps()}if(t==='Draw'){if(tool!=='draw')setTool('draw')}else if(tool==='draw')setTool('select');if(t==='Artboards')syncBoardUI();if(t==='Guides')syncBoardUI()};
+// Allow a regular mouse wheel to scroll the tab strip horizontally (without a visible scrollbar).
+$('#tabs').addEventListener('wheel',e=>{const el=e.currentTarget;if(el.scrollWidth>el.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){el.scrollBy({left:e.deltaY,behavior:'instant'});e.preventDefault()}},{passive:false});
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600)}
 addEventListener('resize',fit);
-try{const s=localStorage.getItem('ph.v2');if(s){S=JSON.parse(s);uid=Math.max(0,...S.objs.map(o=>o.id))+1}}catch(e){}
-syncCanvas();updateMadeColor('picker');commit();fit();buildProps();
+try{const s=localStorage.getItem('ph.v2');if(s){S=JSON.parse(s);uid=Math.max(1,...(S.objs||[]).map(o=>o.id+1))}}catch(e){}
+ensureState();syncBoardUI();syncCanvas();updateMadeColor('picker');commit();fit();buildProps();updateActionAvailability();
 </script></body></html>
