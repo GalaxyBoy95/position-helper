@@ -383,7 +383,7 @@ function render(){
   for(const q of chosen){const b=bb(q),cx=b.x+b.w/2,cy=b.y+b.h/2,rot=Number(q.rot)||0;
    s+=`<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${line} stroke-dasharray="5 4" pointer-events="none"/></g>`}
  }else if(o){const b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2,rot=Number(o.rot)||0;
-  const H=(n,x,y)=>`<rect data-h="${n}" x="${x-hs/2}" y="${y-hs/2}" width="${hs}" height="${hs}" fill="#fff" stroke="#4f7fff" vector-effect="non-scaling-stroke" style="cursor:${n.length>1&&n!='p1'&&n!='p2'?'nwse':'move'}-resize"/>`;
+  const H=(n,x,y)=>{const cursor=({tl:'nwse-resize',t:'ns-resize',tr:'nesw-resize',r:'ew-resize',br:'nwse-resize',b:'ns-resize',bl:'nesw-resize',l:'ew-resize'})[n]||'move';return `<rect data-h="${n}" x="${x-hs/2}" y="${y-hs/2}" width="${hs}" height="${hs}" fill="#fff" stroke="#4f7fff" vector-effect="non-scaling-stroke" style="cursor:${cursor}"/>`};
   if(o.type=='line')s=`<g transform="rotate(${rot} ${cx} ${cy})">${H('p1',o.x1,o.y1)}${H('p2',o.x2,o.y2)}</g>`;
   else{s=`<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${line} stroke-dasharray="5 4" pointer-events="none"/>`;
    if(o.type=='shape')for(const[n,fx,fy]of[['tl',0,0],['t',.5,0],['tr',1,0],['l',0,.5],['r',1,.5],['bl',0,1],['b',.5,1],['br',1,1]])s+=H(n,b.x+b.w*fx,b.y+b.h*fy);s+='</g>'}
@@ -440,7 +440,12 @@ stage.onpointermove=e=>{if(!act)return;const[px,py]=pt(e);
  else if(o.type=='line'){const k=act.h=='p1'?1:2;o['x'+k]=s['x'+k]+dx;o['y'+k]=s['y'+k]+dy;if(e.shiftKey){const ok=3-k;if(Math.abs(o['x'+k]-o['x'+ok])>Math.abs(o['y'+k]-o['y'+ok]))o['y'+k]=o['y'+ok];else o['x'+k]=o['x'+ok]}}
  else{const h=act.h;if(h.includes('l')){o.x=Math.min(snp(s.x+dx),s.x+s.w-4);o.w=s.x+s.w-o.x}if(h.includes('r'))o.w=Math.max(4,snp(s.x+s.w+dx)-s.x);
   if(h.includes('t')){o.y=Math.min(snp(s.y+dy),s.y+s.h-4);o.h=s.y+s.h-o.y}if(h.includes('b'))o.h=Math.max(4,snp(s.y+s.h+dy)-s.y);
-  if(e.shiftKey||o.lock||o.shape==='circle'){const ratio=o.shape==='circle'?1:s.w/s.h;if(h.length===1){if(h==='l'||h==='r'){o.h=Math.max(4,o.w/ratio);o.y=s.y+(s.h-o.h)/2;if(h==='l')o.x=s.x+s.w-o.w;else o.x=s.x}else{ o.w=Math.max(4,o.h*ratio);o.x=s.x+(s.w-o.w)/2;if(h==='t')o.y=s.y+s.h-o.h;else o.y=s.y}}else{const rw=Math.abs(o.w-s.w)/s.w,rh=Math.abs(o.h-s.h)/s.h;if(rw>=rh)o.h=Math.max(4,o.w/ratio);else o.w=Math.max(4,o.h*ratio);o.x=h.includes('l')?s.x+s.w-o.w:s.x;o.y=h.includes('t')?s.y+s.h-o.h:s.y}}}
+  if(o.lock||o.shape==='circle'){const ratio=o.shape==='circle'?1:s.w/s.h;if(h.length===1){if(h==='l'||h==='r'){o.h=Math.max(4,o.w/ratio);o.y=s.y+(s.h-o.h)/2;if(h==='l')o.x=s.x+s.w-o.w;else o.x=s.x}else{ o.w=Math.max(4,o.h*ratio);o.x=s.x+(s.w-o.w)/2;if(h==='t')o.y=s.y+s.h-o.h;else o.y=s.y}}else{const rw=Math.abs(o.w-s.w)/s.w,rh=Math.abs(o.h-s.h)/s.h;if(rw>=rh)o.h=Math.max(4,o.w/ratio);else o.w=Math.max(4,o.h*ratio);o.x=h.includes('l')?s.x+s.w-o.w:s.x;o.y=h.includes('t')?s.y+s.h-o.h:s.y}}
+  // Keep the opposite edge/corner fixed in canvas space, including rotated shapes.
+  const oppositeAnchor=(obj,handle)=>{const x=obj.x,y=obj.y,w=obj.w,hh=obj.h;switch(handle){case'tl':return[x+w,y+hh];case't':return[x+w/2,y+hh];case'tr':return[x,y+hh];case'r':return[x,y+hh/2];case'br':return[x,y];case'b':return[x+w/2,y];case'bl':return[x+w,y];case'l':return[x+w,y+hh/2];default:return[x+w/2,y+hh/2]}};
+  const rotateAround=(point,cx,cy,angle)=>{const x=point[0]-cx,y=point[1]-cy,c=Math.cos(angle),sn=Math.sin(angle);return[cx+x*c-y*sn,cy+x*sn+y*c]};
+  const angle=(Number(s.rot)||0)*Math.PI/180;
+  if(angle){const oldCenter=[s.x+s.w/2,s.y+s.h/2],newCenter=[o.x+o.w/2,o.y+o.h/2],fixedBefore=rotateAround(oppositeAnchor(s,h),oldCenter[0],oldCenter[1],angle),fixedAfter=rotateAround(oppositeAnchor(o,h),newCenter[0],newCenter[1],angle);o.x+=fixedBefore[0]-fixedAfter[0];o.y+=fixedBefore[1]-fixedAfter[1];}}
  render();fillProps()};
 stage.onpointerup=stage.onpointercancel=e=>{clearTimeout(lp);const done=act;if(done&&(done.t==='guide'?done.moved:(done.t!='mv'||done.moved))&&!(done.t=='er'&&!done.erased))commit();act=null};
 function erase(e){const[px,py]=pt(e),R=+$('#eSize').value||12;let hit=0,out=[];
